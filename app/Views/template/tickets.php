@@ -109,7 +109,15 @@ $prioridadBadge = [
                                             ])), 'attr') ?>">
                             <td class="text-nowrap fw-semibold">#<?= esc($t['id']) ?></td>
                             <td>
-                                <a href="#" class="fw-semibold text-decoration-none"><?= esc($t['subject']) ?></a>
+                                <a href="#"
+                                    class="fw-semibold text-decoration-none"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#ticketDescriptionModal"
+                                    data-ticket-id="<?= esc($t['id'], 'attr') ?>"
+                                    data-ticket-subject="<?= esc($t['subject'], 'attr') ?>"
+                                    data-ticket-description="<?= esc($t['description'], 'attr') ?>">
+                                    <?= esc($t['subject']) ?>
+                                </a>
                                 <div class="small text-secondary">
                                     <?= esc($t['applicant_name']) ?> &middot; <?= esc($t['category_name']) ?>
                                 </div>
@@ -125,12 +133,20 @@ $prioridadBadge = [
                                 </span>
                             </td>
                             <td class="text-nowrap"><?= esc($t['assigned_name'] ?: 'Sin asignar') ?></td>
-                            <td class="text-nowrap"><?= date('d/m/Y H:i', strtotime(esc($t['created_at']))) ?></td>
+                            <td class="text-nowrap"><?= !empty($ticket['created_at'])
+                                                        ? date('d/m/Y H:i', strtotime($ticket['created_at']))
+                                                        : '-' ?>
+                            </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
                                     <button class="btn btn-outline-secondary" type="button" title="Ver">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </button>
+                                    <?php if ($canCreateTicket): ?>
+                                        <button class="btn btn-outline-secondary" type="button" title="Asignar">
+                                            <i class="bi bi-person" aria-hidden="true"></i>
+                                        </button>
+                                    <?php endif; ?>
                                     <button class="btn btn-outline-secondary" type="button" title="Editar">
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </button>
@@ -262,7 +278,39 @@ $prioridadBadge = [
     </div>
 </div>
 
-<?= $this->endSection() ?>
+<div
+    class="modal fade"
+    id="ticketDescriptionModal"
+    tabindex="-1"
+    aria-labelledby="ticketDescriptionModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="ticketDescriptionModalLabel">
+                    Descripción
+                </h1>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-sm-12">
+                        <textarea class="form-control" id="description" name="description" rows="4" readonly></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection() ?>|
 
 <?= $this->section('js') ?>
 
@@ -488,4 +536,21 @@ $prioridadBadge = [
         });
     });
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modalEl = document.getElementById('ticketDescriptionModal');
+
+        modalEl.addEventListener('show.bs.modal', function(event) {
+
+            const link = event.relatedTarget;
+
+            const subject = link.getAttribute('data-ticket-subject');
+            const description = link.getAttribute('data-ticket-description');
+
+            modalEl.querySelector('#description').value = description;
+        });
+    });
+</script>
+
 <?= $this->endSection() ?>

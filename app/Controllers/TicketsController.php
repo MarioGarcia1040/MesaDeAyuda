@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de tickets.
- * 2-Octubre-2026 | 17-Noviembre-2026
+ * 2-Octubre-2026 | 01-Diciembre-2026
  * 
  */
 
@@ -100,11 +100,58 @@ class TicketsController extends BaseController
             session()->setFlashdata('error', 'Error al crear el ticket');
         }
 
+        $this->emailNotification(
+            $ticketModel->getInsertID(),
+            'Nuevo Ticket Creado',
+            'Se ha creado un nuevo ticket con el asunto: ' . $data['subject']
+        );
+
+        
         return $this->response->setJSON([
             'success'  => $created,
             'redirect' => previous_url(),
             'csrf'     => csrf_hash(),
         ]);
+    }
+
+    public function showDescription($ticketId)
+    {
+        $ticketModel = new TicketsModel();
+        $ticket = $ticketModel->find($ticketId);
+
+        if (!$ticket) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Ticket no encontrado',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        return $this->response->setJSON([
+            'success'     => true,
+            'description' => $ticket->description,
+            'csrf'        => csrf_hash(),
+        ]);
+    }
+
+    private function emailNotification($ticketId, $subject, $message)
+    {
+        $ticketModel = new TicketsModel();
+        $ticket = $ticketModel->find($ticketId);
+
+        if (!$ticket) {
+            return false;
+        }
+
+        $email = \Config\Services::email();
+
+        $email->setTo($ticket->applicant_email);
+        $email->setSubject($subject);
+        $email->setMessage($message);
+
+        return $email->send();
     }
 
 }
