@@ -12,6 +12,7 @@ use App\Controllers\BaseController;
 use App\Models\TicketsModel;
 use App\Models\CategoriesModel;
 use App\Models\UserModel;
+use App\Libraries\TicketNotifier;
 
 class TicketsController extends BaseController
 {
@@ -50,7 +51,7 @@ class TicketsController extends BaseController
             'canCreateTicket'       => true,
         ]);
     }
-    
+
     public function assigned()
     {
         $ticketModel = new TicketsModel();
@@ -92,21 +93,26 @@ class TicketsController extends BaseController
             'applicant_id' => $this->request->getPost('applicant_id'),
         ];
 
-        $created = (bool) $ticketModel->insert($data);
+        $ticketId = $ticketModel->insert($data);
+        $created  = (bool) $ticketId;
 
         if ($created) {
+            $ticket    = $ticketModel->find($ticketId);
+            $applicant = auth()->getProvider()->findById($data['applicant_id']);
+
+            $enviado = $applicant
+                ? (new TicketNotifier())->created($ticket, $applicant->email)
+                : false;
+
             session()->setFlashdata('success', 'Ticket creado correctamente');
+
+            if (! $enviado) {
+                session()->setFlashdata('warning', 'Ticket creado, pero no se pudo enviar la notificación por correo.');
+            }
         } else {
             session()->setFlashdata('error', 'Error al crear el ticket');
         }
 
-        $this->emailNotification(
-            $ticketModel->getInsertID(),
-            'Nuevo Ticket Creado',
-            'Se ha creado un nuevo ticket con el asunto: ' . $data['subject']
-        );
-
-        
         return $this->response->setJSON([
             'success'  => $created,
             'redirect' => previous_url(),
@@ -135,23 +141,4 @@ class TicketsController extends BaseController
             'csrf'        => csrf_hash(),
         ]);
     }
-
-    private function emailNotification($ticketId, $subject, $message)
-    {
-        $ticketModel = new TicketsModel();
-        $ticket = $ticketModel->find($ticketId);
-
-        if (!$ticket) {
-            return false;
-        }
-
-        $email = \Config\Services::email();
-
-        $email->setTo($ticket->applicant_email);
-        $email->setSubject($subject);
-        $email->setMessage($message);
-
-        return $email->send();
-    }
-
 }

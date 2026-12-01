@@ -43,6 +43,7 @@ Agregado
   - Se agregan tabulador de roles y privilegios en mi cuenta
   - Mejora en boton nuevo ticket segun apartado del menu
   - Alta de usuarios en lista de usuarios por soporte
+  - Se crea libreria TicketNotifier para envio de emails
   - Envio de email con acceso por magiclink cuando soporte registra usuario
 
 
