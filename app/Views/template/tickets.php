@@ -143,7 +143,7 @@ $prioridadBadge = [
                                         <i class="bi bi-eye" aria-hidden="true"></i>
                                     </button>
                                     <?php if ($canCreateTicket): ?>
-                                        <button class="btn btn-outline-secondary" type="button" title="Asignar">
+                                        <button class="btn btn-outline-secondary" type="button" title="Asignar" data-bs-toggle="modal" data-bs-target="#ticketAssignModal">
                                             <i class="bi bi-person" aria-hidden="true"></i>
                                         </button>
                                     <?php endif; ?>
@@ -289,6 +289,38 @@ $prioridadBadge = [
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="ticketDescriptionModalLabel">
                     Descripción
+                </h1>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-sm-12">
+                        <textarea class="form-control" id="description" name="description" rows="4" readonly></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div
+    class="modal fade"
+    id="ticketAssignModal"
+    tabindex="-1"
+    aria-labelledby="ticketAssignModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="ticketAssignModalLabel">
+                    Asignar Ticket
                 </h1>
                 <button
                     type="button"

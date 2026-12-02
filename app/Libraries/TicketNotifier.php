@@ -42,7 +42,7 @@ class TicketNotifier
         return $this->send(
             $toEmail,
             "Ticket #{$ticket['id']} creado: {$ticket['subject']}",
-            'template/emails/ticket_created',
+            'template/emails/newticket',
             ['ticket' => $ticket, 'link' => site_url('tickets/' . $ticket['id'])]
         );
     }
