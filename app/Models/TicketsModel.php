@@ -168,4 +168,5 @@ class TicketsModel extends Model
     {
         return $this->where('tickets.assigned_id', $userId);
     }
+    
 }

@@ -49,11 +49,6 @@ class UserModel extends ShieldUserModel
                 'left'
             )
             ->findAll();
-    }   
-
-   public function createUser()
-   {
-    echo "createUser method called";
-   }
-
+    }
+    
 }

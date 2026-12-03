@@ -67,6 +67,7 @@ class TicketsController extends BaseController
             'users'                 => $userModel->getUsersWithProfileDetails(),
             'applicant'             => null,
             'canCreateTicket'       => false,
+            'agents'                => $userModel->getUsersWithProfileDetails('agent'),
         ]);
     }
 
