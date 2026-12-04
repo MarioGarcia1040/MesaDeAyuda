@@ -9,7 +9,9 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Models\AccessLogModel;
 use App\Models\UserModel;
+use App\Models\UserProfilesModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Authentication\Authenticators\Session;
 use CodeIgniter\Shield\Models\UserIdentityModel;
@@ -25,6 +27,29 @@ class UsersController extends BaseController
             'title' => 'Usuarios',
             'users' => $userProfiles->getUsersWithProfileDetails(),
             'roles' => config('AuthGroups')->groups,
+        ]);
+    }
+
+    public function editUser($id)
+    {
+        $current = auth()->user();
+
+        /* Solo admin, o el propio usuario
+        if (! $current->inGroup('admin') && $current->id !== (int) $id) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }*/
+
+        $user = model(UserModel::class)->find($id);
+
+        if (! $user) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return view('template/edit_user', [
+            'title'       => 'Editar Usuario #' . $user->id,
+            'user'        => $user,
+            'accesses'    => model(AccessLogModel::class)->recentForUser($user),
+            'profileData' => model(UserProfilesModel::class)->findByUserId($user->id),
         ]);
     }
 

@@ -23,7 +23,7 @@ $routes->group('profile', ['filter' => ['session', 'group:admin,user']], functio
     $routes->post('update-password', 'ProfileController::changePassword');
     $routes->post('update-email', 'ProfileController::updateEmail');
     $routes->post('update-profile', 'ProfileController::updateProfile');
-    $routes->get('avatar/(:segment)/(:segment)', 'ProfileController::avatar/$1/$2');
+    $routes->get('avatar/(:segment)/(:segment)', 'ProfileController::avatar/$1/$2');    
 });
 
 $routes->group('tickets', ['filter' => ['session', 'group:admin,user']], function ($routes) {
@@ -36,4 +36,5 @@ $routes->group('tickets', ['filter' => ['session', 'group:admin,user']], functio
 $routes->group('users', ['filter' => ['session', 'group:admin,user']], function ($routes) {
     $routes->get('', 'UsersController::index', ['as' => 'users']);
     $routes->post('add', 'UsersController::add', ['as' => 'users.add']);
+    $routes->get('edit/(:num)', 'UsersController::editUser/$1', ['as' => 'users.edit-user']);
 });

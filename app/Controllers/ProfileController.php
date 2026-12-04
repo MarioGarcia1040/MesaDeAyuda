@@ -24,7 +24,7 @@ class ProfileController extends BaseController
             'accesses'    => model(AccessLogModel::class)->recentForUser($user),
             'profileData' => model(UserProfilesModel::class)->findByUserId($user->id),
         ]);
-    }
+    }    
 
     public function changePassword()
     {
