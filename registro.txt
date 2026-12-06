@@ -35,6 +35,7 @@ Seguridad.
 [Sin publicar]
 ----------------------------------------------------------------------------
 (sin cambios pendientes)
+   - Cambiar contraseña sin pedir anterior cuando se accede por magiclink
 
 
 [0.10.0]

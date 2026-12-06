@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Reglas de validación para llamado desde diferentes controladores.
- * 05-Noviembre-2026 | 21-Noviembre-2026
+ * 05-Noviembre-2026 | 05-Diciembre-2026
  * 
  */
 
@@ -59,6 +59,17 @@ class Validation extends BaseConfig
             'errors' => [
                 'differs' => 'La nueva contraseña debe ser distinta a la actual',
             ],
+        ],
+        'confirm-password' => [
+            'label' => 'Confirmar contraseña',
+            'rules' => 'required|matches[new-password]',
+        ],
+    ];
+
+    public array $changePasswordMagic = [
+        'new-password' => [
+            'label' => 'Nueva contraseña',
+            'rules' => 'required|max_length[100]|strong_password[]',
         ],
         'confirm-password' => [
             'label' => 'Confirmar contraseña',
@@ -169,5 +180,5 @@ class Validation extends BaseConfig
                 'is_unique' => 'El correo electrónico ya está registrado.',
             ],
         ]
-    ];    
+    ];
 }

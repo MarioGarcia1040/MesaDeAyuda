@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de tickets.
- * 2-Octubre-2026 | 01-Diciembre-2026
+ * 2-Octubre-2026 | 05-Diciembre-2026
  * 
  */
 
@@ -43,7 +43,7 @@ class TicketNotifier
             $toEmail,
             "Ticket #{$ticket['id']} creado: {$ticket['subject']}",
             'template/emails/newticket',
-            ['ticket' => $ticket, 'link' => site_url('tickets/' . $ticket['id'])]
+            ['ticket' => $ticket, 'link' => site_url('tickets/my-tickets/id/' . $ticket['id'])]
         );
     }
 

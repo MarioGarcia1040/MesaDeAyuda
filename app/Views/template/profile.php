@@ -245,16 +245,18 @@ $activeTab = $flashTab ?? 'settings';
                         <form class="row g-3" action="<?= base_url('profile/update-password') ?>" method="POST" novalidate>
                             <?= csrf_field() ?>
 
-                            <div class="col-md-12">
-                                <label class="form-label" for="actual-password">Actual</label>
-                                <input type="password"
-                                    class="form-control <?= isset($errors['actual-password']) ? 'is-invalid' : '' ?>"
-                                    id="actual-password" name="actual-password" placeholder="Contraseña actual"
-                                    autocomplete="current-password" required>
-                                <?php if (isset($errors['actual-password'])): ?>
-                                    <div class="invalid-feedback"><?= esc($errors['actual-password']) ?></div>
-                                <?php endif ?>
-                            </div>
+                            <?php if (! $magicLogin): ?>
+                                <div class="col-md-12">
+                                    <label class="form-label" for="actual-password">Actual</label>
+                                    <input type="password"
+                                        class="form-control <?= isset($errors['actual-password']) ? 'is-invalid' : '' ?>"
+                                        id="actual-password" name="actual-password" placeholder="Contraseña actual"
+                                        autocomplete="current-password" required>
+                                    <?php if (isset($errors['actual-password'])): ?>
+                                        <div class="invalid-feedback"><?= esc($errors['actual-password']) ?></div>
+                                    <?php endif ?>
+                                </div>
+                            <?php endif ?>
 
                             <div class="col-md-12">
                                 <label class="form-label" for="new-password">Nueva</label>

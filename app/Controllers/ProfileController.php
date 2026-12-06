@@ -23,38 +23,47 @@ class ProfileController extends BaseController
             'title'       => 'Mi Cuenta',
             'accesses'    => model(AccessLogModel::class)->recentForUser($user),
             'profileData' => model(UserProfilesModel::class)->findByUserId($user->id),
+            'magicLogin'  => (bool) session('magicLogin'),
         ]);
-    }    
+    }
 
     public function changePassword()
     {
-        $user = auth()->user();
+        $user       = auth()->user();
+        $magicLogin = (bool) session('magicLogin');
 
-        if (! $this->validate('changePassword')) {
+        $group = $magicLogin ? 'changePasswordMagic' : 'changePassword';
+
+        if (! $this->validate($group)) {
             return redirect()->back()
                 ->with('errors', $this->validator->getErrors())
                 ->with('tab', 'password');
         }
 
-        $result = auth()->check([
-            'email'    => $user->email,
-            'password' => $this->request->getPost('actual-password'),
-        ]);
+        if (! $magicLogin) {
+            $result = auth()->check([
+                'email'    => $user->email,
+                'password' => $this->request->getPost('actual-password'),
+            ]);
 
-        if (! $result->isOK()) {
-            return redirect()->back()
-                ->with('errors', ['actual-password' => 'La contraseña actual es incorrecta'])
-                ->with('tab', 'password');
+            if (! $result->isOK()) {
+                return redirect()->back()
+                    ->with('errors', ['actual-password' => 'La contraseña actual es incorrecta'])
+                    ->with('tab', 'password');
+            }
         }
 
         try {
             $user->setPassword($this->request->getPost('new-password'));
             auth()->getProvider()->save($user);
         } catch (\CodeIgniter\Shield\Exceptions\ValidationException $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            return redirect()->back()
+                ->with('errors', ['new-password' => $e->getMessage()])
+                ->with('tab', 'password');
         }
 
         session()->regenerate();
+        session()->removeTempdata('magicLogin');
 
         return redirect()->back()
             ->with('success', 'Contraseña actualizada correctamente')

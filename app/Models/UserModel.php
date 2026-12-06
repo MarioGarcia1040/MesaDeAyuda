@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Model para consutlar email de la tabla auth_identities de shield.
- * 08-Octubre-2026
+ * 08-Octubre-2026 | 05-Diciembre-2026
  * 
  */
 
@@ -23,8 +23,8 @@ class UserModel extends ShieldUserModel
     }
 
     public function getUsersWithProfileDetails(): array
-{
-    return $this->select("
+    {
+        return $this->select("
         users.*,
         users.id AS user_id,
         user_profiles.nombre,
@@ -43,13 +43,13 @@ class UserModel extends ShieldUserModel
             WHERE agu.user_id = users.id
         ) AS grupos
     ", false)
-        ->join('user_profiles', 'user_profiles.user_id = users.id', 'left')
-        ->join(
-            'auth_identities ai',
-            "ai.user_id = users.id AND ai.type = 'email_password'",
-            'left'
-        )
-        ->findAll();
-}
-    
+            ->join('user_profiles', 'user_profiles.user_id = users.id', 'left')
+            ->join(
+                'auth_identities ai',
+                "ai.user_id = users.id AND ai.type = 'email_password'",
+                'left'
+            )
+            ->findAll();
+    }
+
 }
