@@ -36,9 +36,6 @@ Seguridad.
 ----------------------------------------------------------------------------
 (sin cambios pendientes)
 Agregado
-   - Cambiar contraseña sin pedir anterior cuando se accede por magiclink
-   - Carga de datos de usuarios en edicion
-   - Cambio de status a bloqueado, inactivo, activo
    
 
 [0.11.0]
