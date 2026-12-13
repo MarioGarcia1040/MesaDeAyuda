@@ -85,7 +85,7 @@
 
                                 if (($user->status ?? null) === 'banned') {
                                     $estado = 'Bloqueado';
-                                } elseif (! ($user->active ?? false)) {
+                                } elseif (empty($user->last_active)) {
                                     $estado = 'Inactivo';
                                 } else {
                                     $estado = 'Activo';
