@@ -6,7 +6,7 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = 'app89106@gmail.com';
+    public string $fromEmail  = 'tucorreo@example.com';
     public string $fromName   = 'Sistema - Shoei';
     public string $recipients = '';
 
@@ -38,12 +38,12 @@ class Email extends BaseConfig
     /**
      * SMTP Username
      */
-    public string $SMTPUser = 'app89106@gmail.com';
+    public string $SMTPUser = 'tucorreo@example.com';
 
     /**
      * SMTP Password
      */
-    public string $SMTPPass = 'lyaeitgytqkrkmco';
+    public string $SMTPPass = 'tupassword';
 
     /**
      * SMTP Port

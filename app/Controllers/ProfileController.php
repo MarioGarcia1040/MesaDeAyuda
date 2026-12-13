@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra los datos de la cuenta del usuario.
- * 26-Septiembre-2026 | 05-Noviembre-2026
+ * 26-Septiembre-2026 | 06-Diciembre-2026
  * 
  */
 

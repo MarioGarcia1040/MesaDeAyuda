@@ -35,7 +35,9 @@ Seguridad.
 [Sin publicar]
 ----------------------------------------------------------------------------
 (sin cambios pendientes)
+Agregado
    - Cambiar contraseña sin pedir anterior cuando se accede por magiclink
+   - Carga de datos de usuarios en edicion
 
 
 [0.10.0]

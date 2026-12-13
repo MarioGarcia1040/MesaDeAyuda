@@ -2,20 +2,20 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de usuarios.
- * 26-Septiembre-2026 | 10-Octubre-2026
+ * 26-Septiembre-2026 | 06-Diciembre-2026
  * 
  */
 
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\AccessLogModel;
 use App\Models\UserModel;
-use App\Models\UserProfilesModel;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Authentication\Authenticators\Session;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 use CodeIgniter\I18n\Time;
+use App\Models\AccessLogModel;
+use App\Models\UserProfilesModel;
 
 
 class UsersController extends BaseController
@@ -32,8 +32,6 @@ class UsersController extends BaseController
 
     public function editUser($id)
     {
-        $current = auth()->user();
-
         /* Solo admin, o el propio usuario
         if (! $current->inGroup('admin') && $current->id !== (int) $id) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();

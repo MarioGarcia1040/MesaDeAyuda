@@ -12,6 +12,11 @@
 $errors    = session('errors') ?? [];
 $flashTab  = $activeTab ?? session('tab');
 $activeTab = $flashTab ?? 'settings';
+
+// $user = usuario que se está editando (viene del controller)
+// auth()->user() = quien está mirando la pantalla
+$base = 'users/' . $user->id;
+$tz   = 'America/Mexico_City';
 ?>
 
 <div class="row g-3">
@@ -20,26 +25,26 @@ $activeTab = $flashTab ?? 'settings';
         <!-- About card -->
         <div class="card">
             <div class="card-body text-center">
-                <?= user_avatar(96, 'mb-3', true) ?>
+                <?= user_avatar(96, 'mb-3', true, $profileData, $user) ?>
                 <?php $tieneNombre = ! empty($profileData['nombre']) || ! empty($profileData['apellido']); ?>
-                <h3 class="h5 mb-0"><?= esc(fullname()) ?></h3>
+                <h3 class="h5 mb-0"><?= esc(fullname($user)) ?></h3>
                 <?php if ($tieneNombre): ?>
-                    <p class="text-secondary mb-3"><?= esc(auth()->user()->email) ?></p>
+                    <p class="text-secondary mb-3"><?= esc($user->email) ?></p>
                 <?php else: ?>
                     <div class="mb-3"></div>
                 <?php endif ?>
                 <ul class="list-group list-group-flush text-start small">
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-secondary">Registro</span>
-                        <span class="fw-semibold"><?= esc(auth()->user()->created_at?->setTimezone('America/Mexico_City')->format('d/m/Y H:i') ?? '—') ?></span>
+                        <span class="fw-semibold"><?= esc($user->created_at?->setTimezone($tz)->format('d/m/Y H:i') ?? '—') ?></span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-secondary">Actualización</span>
-                        <span class="fw-semibold"><?= esc(auth()->user()->updated_at?->setTimezone('America/Mexico_City')->format('d/m/Y H:i') ?? '—') ?></span>
+                        <span class="fw-semibold"><?= esc($user->updated_at?->setTimezone($tz)->format('d/m/Y H:i') ?? '—') ?></span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-secondary">Acceso</span>
-                        <span class="fw-semibold"><?= esc(auth()->user()->last_active?->setTimezone('America/Mexico_City')->format('d/m/Y H:i') ?? '—') ?></span>
+                        <span class="fw-semibold"><?= esc($user->last_active?->setTimezone($tz)->format('d/m/Y H:i') ?? '—') ?></span>
                     </li>
                 </ul>
             </div>
@@ -128,7 +133,7 @@ $activeTab = $flashTab ?? 'settings';
                         id="settings"
                         role="tabpanel"
                         aria-labelledby="settings-tab">
-                        <form class="row g-3" action="<?= base_url('profile/update-profile') ?>" method="POST" enctype="multipart/form-data" novalidate>
+                        <form class="row g-3" action="<?= base_url($base . '/perfil') ?>" method="POST" enctype="multipart/form-data" novalidate>
                             <?= csrf_field() ?>
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-first-name"> Nombre(s) </label>
@@ -155,7 +160,7 @@ $activeTab = $flashTab ?? 'settings';
                                 <?php
                                 $tel = $profileData['telefono'] ?? '';
                                 $telFormateado = strlen($tel) === 10
-                                    ? sprintf('(%s)%s-%s', substr($tel, 0, 3), substr($tel, 3, 3), substr($tel, 6))
+                                    ? sprintf('(%s) %s-%s', substr($tel, 0, 3), substr($tel, 3, 3), substr($tel, 6))
                                     : '';
                                 ?>
                                 <input
@@ -176,7 +181,6 @@ $activeTab = $flashTab ?? 'settings';
                                     type="file"
                                     class="form-control <?= isset($errors['profile-photo']) ? 'is-invalid' : '' ?>"
                                     id="profile-photo"
-                                    data-gtm-form-interact-field-id="0"
                                     name="profile-photo"
                                     accept="image/jpeg,image/png" />
                                 <?php if (isset($errors['profile-photo'])): ?>
@@ -198,8 +202,18 @@ $activeTab = $flashTab ?? 'settings';
                         id="email"
                         role="tabpanel"
                         aria-labelledby="email-tab">
-                        <form class="row g-3" action="<?= base_url('profile/update-email') ?>" method="POST" novalidate>
+                        <form class="row g-3" action="<?= base_url($base . '/email') ?>" method="POST" novalidate>
                             <?= csrf_field() ?>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="profile-current-email"> Actual </label>
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="profile-current-email"
+                                    value="<?= esc($user->email) ?>"
+                                    disabled />
+                            </div>
 
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-new-email"> Nuevo </label>
@@ -209,7 +223,7 @@ $activeTab = $flashTab ?? 'settings';
                                     id="profile-new-email"
                                     name="profile-new-email"
                                     pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
-                                    value=""
+                                    value="<?= esc(old('profile-new-email', '')) ?>"
                                     placeholder="Nuevo email"
                                     required />
                                 <?php if (isset($errors['profile-new-email'])): ?>
@@ -217,19 +231,7 @@ $activeTab = $flashTab ?? 'settings';
                                 <?php endif ?>
                             </div>
 
-                            <div class="col-md-6">
-                                <label class="form-label" for="new-email-password-verification"> Contraseña </label>
-                                <input type="password"
-                                    class="form-control <?= isset($errors['new-email-password-verification']) ? 'is-invalid' : '' ?>"
-                                    id="new-email-password-verification" name="new-email-password-verification"
-                                    placeholder="Contraseña actual"
-                                    autocomplete="current-password" required>
-                                <?php if (isset($errors['new-email-password-verification'])): ?>
-                                    <div class="invalid-feedback"><?= esc($errors['new-email-password-verification']) ?></div>
-                                <?php endif ?>
-                            </div>
-
-                            <div class="col-6">
+                            <div class="col-12">
                                 <button type="submit" class="btn btn-primary">Actualizar</button>
                                 <button type="reset" class="btn btn-outline-secondary ms-1">Cancelar</button>
                             </div>
@@ -242,19 +244,8 @@ $activeTab = $flashTab ?? 'settings';
                         id="password"
                         role="tabpanel"
                         aria-labelledby="password-tab">
-                        <form class="row g-3" action="<?= base_url('profile/update-password') ?>" method="POST" novalidate>
+                        <form class="row g-3" action="<?= base_url($base . '/password') ?>" method="POST" novalidate>
                             <?= csrf_field() ?>
-
-                            <div class="col-md-12">
-                                <label class="form-label" for="actual-password">Actual</label>
-                                <input type="password"
-                                    class="form-control <?= isset($errors['actual-password']) ? 'is-invalid' : '' ?>"
-                                    id="actual-password" name="actual-password" placeholder="Contraseña actual"
-                                    autocomplete="current-password" required>
-                                <?php if (isset($errors['actual-password'])): ?>
-                                    <div class="invalid-feedback"><?= esc($errors['actual-password']) ?></div>
-                                <?php endif ?>
-                            </div>
 
                             <div class="col-md-12">
                                 <label class="form-label" for="new-password">Nueva</label>
@@ -287,75 +278,60 @@ $activeTab = $flashTab ?? 'settings';
 
                     <!-- RBAC tab -->
                     <div
-                        class="tab-pane fade <?= ($activeTab ?? '') === 'rbac' ? 'show active' : '' ?>"
+                        class="tab-pane fade <?= $activeTab === 'rbac' ? 'show active' : '' ?>"
                         id="rbac"
                         role="tabpanel"
                         aria-labelledby="rbac-tab">
-                        <form action="#" method="POST">
+                        <form action="<?= base_url($base . '/roles') ?>" method="POST">
+                            <?= csrf_field() ?>
 
                             <!-- Selector de rol -->
                             <div class="col-md-12 mb-4">
                                 <label class="form-label fw-semibold" for="roles">Roles</label>
                                 <select id="roles" name="groups[]" multiple placeholder="Selecciona uno o más roles…" autocomplete="off">
-                                    <option value="admin" selected>Administrador</option>
-                                    <option value="user" selected>Usuario</option>
-                                    <option value="support">Soporte</option>
+                                    <option value="admin" <?= $user->inGroup('admin') ? 'selected' : '' ?>>Administrador</option>
+                                    <option value="user" <?= $user->inGroup('user') ? 'selected' : '' ?>>Usuario</option>
+                                    <option value="support" <?= $user->inGroup('support') ? 'selected' : '' ?>>Soporte</option>
                                 </select>
                                 <div class="form-text">Un usuario puede tener varios roles; los permisos se suman.</div>
                             </div>
-                            <!-- Módulo: Usuarios -->
-                            <div class="border rounded p-3 mb-3">
-                                <h6 class="fw-semibold mb-3">Usuarios</h6>
-                                <div class="d-flex flex-wrap gap-4">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="users-view" name="permissions[]" value="users.view" checked>
-                                        <label class="form-check-label" for="users-view">Ver</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="users-create" name="permissions[]" value="users.create" checked>
-                                        <label class="form-check-label" for="users-create">Crear</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="users-edit" name="permissions[]" value="users.edit" checked>
-                                        <label class="form-check-label" for="users-edit">Editar</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="users-block" name="permissions[]" value="users.block" checked>
-                                        <label class="form-check-label" for="users-block">Bloquear</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="users-delete" name="permissions[]" value="users.delete">
-                                        <label class="form-check-label" for="users-delete">Borrar</label>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <!-- Módulo: Tickets -->
-                            <div class="border rounded p-3 mb-3">
-                                <h6 class="fw-semibold mb-3">Tickets</h6>
-                                <div class="d-flex flex-wrap gap-4">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-view" name="permissions[]" value="tickets.view" checked>
-                                        <label class="form-check-label" for="tickets-view">Ver</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-create" name="permissions[]" value="tickets.create" checked>
-                                        <label class="form-check-label" for="tickets-create">Crear</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-edit" name="permissions[]" value="tickets.edit">
-                                        <label class="form-check-label" for="tickets-edit">Editar</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-block" name="permissions[]" value="tickets.block">
-                                        <label class="form-check-label" for="tickets-block">Bloquear</label>
-                                    </div>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-delete" name="permissions[]" value="tickets.delete">
-                                        <label class="form-check-label" for="tickets-delete">Borrar</label>
+                            <?php
+                            // Módulos y acciones; el nombre del permiso es "<modulo>.<accion>"
+                            $modulos = [
+                                'users'   => 'Usuarios',
+                                'tickets' => 'Tickets',
+                            ];
+                            $acciones = [
+                                'view'   => 'Ver',
+                                'create' => 'Crear',
+                                'edit'   => 'Editar',
+                                'block'  => 'Bloquear',
+                                'delete' => 'Borrar',
+                            ];
+                            ?>
+
+                            <?php foreach ($modulos as $modulo => $titulo): ?>
+                                <div class="border rounded p-3 mb-3">
+                                    <h6 class="fw-semibold mb-3"><?= esc($titulo) ?></h6>
+                                    <div class="d-flex flex-wrap gap-4">
+                                        <?php foreach ($acciones as $accion => $etiqueta): ?>
+                                            <?php $permiso = $modulo . '.' . $accion; ?>
+                                            <div class="form-check form-switch">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    role="switch"
+                                                    id="<?= esc($modulo . '-' . $accion) ?>"
+                                                    name="permissions[]"
+                                                    value="<?= esc($permiso) ?>"
+                                                    <?= $user->hasPermission($permiso) ? 'checked' : '' ?>>
+                                                <label class="form-check-label" for="<?= esc($modulo . '-' . $accion) ?>"><?= esc($etiqueta) ?></label>
+                                            </div>
+                                        <?php endforeach ?>
                                     </div>
                                 </div>
-                            </div>
+                            <?php endforeach ?>
 
                             <button type="submit" class="btn btn-primary">Actualizar</button>
                             <button type="reset" class="btn btn-outline-secondary ms-1">Cancelar</button>
@@ -364,7 +340,7 @@ $activeTab = $flashTab ?? 'settings';
 
                     <!-- Access Registration tab -->
                     <div
-                        class="tab-pane fade <?= ($activeTab ?? '') === 'access_registration' ? 'show active' : '' ?>"
+                        class="tab-pane fade <?= $activeTab === 'access_registration' ? 'show active' : '' ?>"
                         id="access-registration"
                         role="tabpanel"
                         aria-labelledby="access-registration-tab">
@@ -372,6 +348,7 @@ $activeTab = $flashTab ?? 'settings';
                             <p class="text-secondary mb-0">Aún no hay accesos registrados.</p>
                         <?php else: ?>
                             <?php
+                            // auth()->user() es correcto aquí: decide si QUIEN MIRA puede ver el user agent
                             $seeUserAgent = auth()->user()->inGroup('admin', 'superadmin');
                             $total        = count($accesses);
                             ?>
@@ -386,7 +363,7 @@ $activeTab = $flashTab ?? 'settings';
                                                 <?= $a->success ? 'Inicio de sesión exitoso' : 'Intento fallido' ?>
                                             </p>
                                             <small class="text-secondary d-block">
-                                                <?= esc($a->date->setTimezone('America/Mexico_City')->format('d/m/Y H:i')) ?>
+                                                <?= esc($a->date->setTimezone($tz)->format('d/m/Y H:i')) ?>
                                                 &middot; IP <?= esc($a->ip_address) ?>
                                             </small>
                                             <?php if ($seeUserAgent): ?>
@@ -429,7 +406,8 @@ $activeTab = $flashTab ?? 'settings';
 </script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const KEY = 'profile-active-tab';
+        // Clave propia para no mezclar con la pestaña de "Mi cuenta"
+        const KEY = 'edit-user-active-tab-<?= (int) $user->id ?>';
         const tabs = document.getElementById('profile-tabs');
 
         if (tabs.dataset.serverTab) {

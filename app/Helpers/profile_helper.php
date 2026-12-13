@@ -2,65 +2,98 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Helper para manejar la lógica del perfil del usuario.
- * 06-Octubre-2026
- * 
+ * 06-Octubre-2026 | 10-Diciembre-2026
+ *
+ * Todas las funciones aceptan un usuario opcional. Sin argumentos usan
+ * al usuario en sesión, así que las vistas existentes (profile) siguen igual.
  */
 
 use App\Models\UserProfilesModel;
 
 if (! function_exists('actual_profile')) {
-    function actual_profile(): ?array
+    /**
+     * Perfil del usuario indicado (o del logueado si no se pasa ID).
+     * Cachea por ID dentro de la misma petición.
+     */
+    function actual_profile(?int $userId = null): ?array
     {
-        static $profile = false;
+        static $cache = [];
 
-        if ($profile === false) {
-            $user   = auth()->user();
-            $profile = $user
-                ? (new UserProfilesModel())->where('user_id', $user->id)->first()
-                : null;
+        $userId ??= auth()->id();
+
+        if (! $userId) {
+            return null;
         }
 
-        return $profile;
+        if (! array_key_exists($userId, $cache)) {
+            $cache[$userId] = (new UserProfilesModel())
+                ->where('user_id', $userId)
+                ->first();
+        }
+
+        return $cache[$userId];
     }
 }
 
 if (! function_exists('fullname')) {
-    function fullname(): string
+    /**
+     * Nombre completo del usuario indicado (o del logueado).
+     * Si no tiene nombre ni apellido, devuelve el email.
+     */
+    function fullname(?object $user = null): string
     {
-        $profile = actual_profile();
-        $nombre = trim(($profile['nombre'] ?? '') . ' ' . ($profile['apellido'] ?? ''));
+        $user ??= auth()->user();
 
-        return $nombre !== '' ? $nombre : (string) auth()->user()?->email;
+        if (! $user) {
+            return '';
+        }
+
+        $profile = actual_profile((int) $user->id);
+        $nombre  = trim(($profile['nombre'] ?? '') . ' ' . ($profile['apellido'] ?? ''));
+
+        return $nombre !== '' ? $nombre : (string) $user->email;
     }
 }
 
 if (! function_exists('user_avatar')) {
+    /**
+     * Avatar del usuario: foto si existe, si no iniciales.
+     *
+     * Uso en Mi cuenta:      user_avatar(96, 'mb-3', true)
+     * Uso en Editar usuario: user_avatar(96, 'mb-3', true, $profileData, $user)
+     *
+     * @param array|object|null $profile Perfil ya cargado (opcional)
+     * @param object|null       $user    Usuario dueño del avatar (opcional)
+     */
     function user_avatar(
         int $size = 96,
         string $class = '',
         bool $zoom = false,
-        array|object|null $profile = null
+        array|object|null $profile = null,
+        ?object $user = null
     ): string {
-        if ($profile === null) {
+        // Sin perfil ni usuario explícito: usar el logueado
+        if ($profile === null && $user === null) {
             $user = auth()->user();
+        }
 
+        // Sin perfil pero con usuario: cargarlo
+        if ($profile === null) {
             if (! $user) {
                 return '';
             }
 
-            $profile = actual_profile();
-            $email   = (string) $user->email;
-        } else {
-            if (is_object($profile)) {
-                if (method_exists($profile, 'toArray')) {
-                    $profile = $profile->toArray();
-                } else {
-                    $profile = (array) $profile;
-                }
-            }
-
-            $email = (string) ($profile['email'] ?? '');
+            $profile = actual_profile((int) $user->id);
+        } elseif (is_object($profile)) {
+            $profile = method_exists($profile, 'toArray')
+                ? $profile->toArray()
+                : (array) $profile;
         }
+
+        $profile ??= [];
+
+        // El email viene del usuario; el perfil normalmente no lo tiene
+        $email = (string) ($user->email ?? ($profile['email'] ?? ''));
 
         $foto = $profile['foto']
             ?? $profile['photo']
