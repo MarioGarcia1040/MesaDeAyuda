@@ -45,6 +45,9 @@ class UsersController extends BaseController
 
         return view('template/edit_user', [
             'title'       => 'Editar Usuario #' . $user->id,
+            'breadcrumbs' => [
+                'Usuarios' => site_url('users'),
+            ],
             'user'        => $user,
             'accesses'    => model(AccessLogModel::class)->recentForUser($user),
             'profileData' => model(UserProfilesModel::class)->findByUserId($user->id),

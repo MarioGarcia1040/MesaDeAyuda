@@ -13,8 +13,6 @@ $errors    = session('errors') ?? [];
 $flashTab  = $activeTab ?? session('tab');
 $activeTab = $flashTab ?? 'settings';
 
-// $user = usuario que se está editando (viene del controller)
-// auth()->user() = quien está mirando la pantalla
 $base = 'users/' . $user->id;
 $tz   = 'America/Mexico_City';
 ?>
@@ -348,7 +346,6 @@ $tz   = 'America/Mexico_City';
                             <p class="text-secondary mb-0">Aún no hay accesos registrados.</p>
                         <?php else: ?>
                             <?php
-                            // auth()->user() es correcto aquí: decide si QUIEN MIRA puede ver el user agent
                             $seeUserAgent = auth()->user()->inGroup('admin', 'superadmin');
                             $total        = count($accesses);
                             ?>
