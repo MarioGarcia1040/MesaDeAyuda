@@ -37,15 +37,18 @@ Seguridad.
 (sin cambios pendientes)
    
 
-[0.11.0]
+[0.11.0] - 2026-12-17
 ----------------------------------------------------------------------------
 Agregado
    - Cambiar contraseña sin pedir anterior cuando se accede por magiclink
    - Carga de datos de usuarios en edicion
    - Cambio de status a bloqueado, inactivo, activo
 
+Corregido
+   - No se mostraban datos correctos en nombre y accesos en usuarios editar
 
-[0.10.0]
+
+[0.10.0] - 2026-11-20
 ----------------------------------------------------------------------------
 Agregado 
   - Se agregan tabulador de roles y privilegios en mi cuenta

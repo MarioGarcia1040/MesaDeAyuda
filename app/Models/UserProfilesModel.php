@@ -4,7 +4,7 @@
  * Descripción: Model para la tabla de perfiles de usuario.
  * Tabla: user_profiles
  * Extensión de shield para agregar campos adicionales al perfil de usuario.
- * 05-Octubre-2026 | 12-Octubre-2026
+ * 05-Octubre-2026 | 16-Diciembre-2026
  * 
  */
 
@@ -65,5 +65,14 @@ class UserProfilesModel extends Model
         return $profile
             ? $this->update($profile['id'], $data)
             : (bool) $this->insert($data);
+    }
+
+    public function deleteByUserId(int $userId): bool
+    {
+        $profile = $this->findByUserId($userId);
+        if ($profile) {
+            return (bool) $this->delete($profile['id']);
+        }
+        return false;
     }
 }

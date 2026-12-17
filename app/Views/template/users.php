@@ -160,10 +160,10 @@
                                             <button type="button"
                                                 class="btn btn-outline-warning"
                                                 data-bs-toggle="modal"
-                                                data-bs-target="#modal-delete-user"
+                                                data-bs-target="#modal-ban-user"
                                                 data-user-id="<?= (int) $user->user_id ?>"
                                                 data-user-name="<?= esc($nombreCompleto, 'attr') ?>"
-                                                aria-label="Eliminar <?= esc($nombreCompleto, 'attr') ?>">
+                                                aria-label="Bloquear <?= esc($nombreCompleto, 'attr') ?>">
                                                 <i class="bi bi-ban" aria-hidden="true"></i>
                                             </button>
                                             <button type="button"
@@ -253,6 +253,80 @@
 
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-primary" id="userAddFormSubmit">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-ban-user" tabindex="-1"
+    ari a-labelledby="modal-ban-user-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="modal-ban-user-label">Bloquear Usuario</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="userBanForm" action="<?= base_url('users/ban') ?>" method="post" novalidate>
+                    <?= csrf_field() ?>
+
+                    <div id="userBanFormAlert" class="alert alert-danger d-none"></div>
+
+                    <div class="input-group has-validation mb-3">
+                        <div class="form-floating">
+                            <input type="email" class="form-control" id="floatingBanUserInput"
+                                name="email" inputmode="email" autocomplete="email"
+                                placeholder="<?= lang('Auth.email') ?>">
+                            <label for="floatingBanUserInput"><?= lang('Auth.email') ?></label>
+                        </div>
+                        <span class="input-group-text">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                        </span>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" id="userBanFormSubmit">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-delete-user" tabindex="-1"
+    ari a-labelledby="modal-delete-user-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="modal-delete-user-label">Eliminar Usuario</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="userDeleteForm" action="<?= base_url('users/delete') ?>" method="post" novalidate>
+                    <?= csrf_field() ?>
+
+                    <div id="userDeleteFormAlert" class="alert alert-danger d-none"></div>
+
+                    <div class="input-group has-validation mb-3">
+                        <div class="form-floating">
+                            <input type="email" class="form-control" id="floatingDeleteUserInput"
+                                name="email" inputmode="email" autocomplete="email"
+                                placeholder="<?= lang('Auth.email') ?>">
+                            <label for="floatingDeleteUserInput"><?= lang('Auth.email') ?></label>
+                        </div>
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                        </span>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" id="userDeleteFormSubmit">Guardar</button>
                     </div>
                 </form>
             </div>

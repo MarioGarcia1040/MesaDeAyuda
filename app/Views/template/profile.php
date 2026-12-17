@@ -349,6 +349,10 @@ $activeTab = $flashTab ?? 'settings';
                                         <label class="form-check-label" for="tickets-edit">Editar</label>
                                     </div>
                                     <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-assign" name="permissions[]" value="tickets.assign">
+                                        <label class="form-check-label" for="tickets-assign">Asignar soporte</label>
+                                    </div>
+                                    <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" role="switch" id="tickets-block" name="permissions[]" value="tickets.block">
                                         <label class="form-check-label" for="tickets-block">Bloquear</label>
                                     </div>

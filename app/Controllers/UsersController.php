@@ -177,4 +177,38 @@ class UsersController extends BaseController
 
         return $token;
     }
+
+    public function delete($id)
+    {
+        $userModel = model(UserModel::class);
+        $user      = $userModel->find($id);
+
+        if (! $user) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        if ($userModel->delete($id)) {
+            session()->setFlashdata('success', 'Usuario eliminado correctamente.');
+            return $this->response->setJSON([
+                'success'  => true,
+                'redirect' => site_url('users'),
+                'csrf'     => csrf_hash(),
+            ]);
+        } else {
+            session()->setFlashdata('error', 'Error al eliminar el usuario.');
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Error al eliminar el usuario.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+    }
 }

@@ -274,68 +274,86 @@ $tz   = 'America/Mexico_City';
                         </form>
                     </div>
 
-                    <!-- RBAC tab -->
+                     <!-- RBAC tab -->
                     <div
-                        class="tab-pane fade <?= $activeTab === 'rbac' ? 'show active' : '' ?>"
+                        class="tab-pane fade <?= ($activeTab ?? '') === 'rbac' ? 'show active' : '' ?>"
                         id="rbac"
                         role="tabpanel"
                         aria-labelledby="rbac-tab">
-                        <form action="<?= base_url($base . '/roles') ?>" method="POST">
-                            <?= csrf_field() ?>
+                        <form action="#" method="POST">
 
                             <!-- Selector de rol -->
                             <div class="col-md-12 mb-4">
                                 <label class="form-label fw-semibold" for="roles">Roles</label>
                                 <select id="roles" name="groups[]" multiple placeholder="Selecciona uno o más roles…" autocomplete="off">
-                                    <option value="admin" <?= $user->inGroup('admin') ? 'selected' : '' ?>>Administrador</option>
-                                    <option value="user" <?= $user->inGroup('user') ? 'selected' : '' ?>>Usuario</option>
-                                    <option value="support" <?= $user->inGroup('support') ? 'selected' : '' ?>>Soporte</option>
+                                    <option value="admin" selected>Administrador</option>
+                                    <option value="user" selected>Usuario</option>
+                                    <option value="support">Soporte</option>
                                 </select>
                                 <div class="form-text">Un usuario puede tener varios roles; los permisos se suman.</div>
                             </div>
-
-                            <?php
-                            // Módulos y acciones; el nombre del permiso es "<modulo>.<accion>"
-                            $modulos = [
-                                'users'   => 'Usuarios',
-                                'tickets' => 'Tickets',
-                            ];
-                            $acciones = [
-                                'view'   => 'Ver',
-                                'create' => 'Crear',
-                                'edit'   => 'Editar',
-                                'block'  => 'Bloquear',
-                                'delete' => 'Borrar',
-                            ];
-                            ?>
-
-                            <?php foreach ($modulos as $modulo => $titulo): ?>
-                                <div class="border rounded p-3 mb-3">
-                                    <h6 class="fw-semibold mb-3"><?= esc($titulo) ?></h6>
-                                    <div class="d-flex flex-wrap gap-4">
-                                        <?php foreach ($acciones as $accion => $etiqueta): ?>
-                                            <?php $permiso = $modulo . '.' . $accion; ?>
-                                            <div class="form-check form-switch">
-                                                <input
-                                                    class="form-check-input"
-                                                    type="checkbox"
-                                                    role="switch"
-                                                    id="<?= esc($modulo . '-' . $accion) ?>"
-                                                    name="permissions[]"
-                                                    value="<?= esc($permiso) ?>"
-                                                    <?= $user->hasPermission($permiso) ? 'checked' : '' ?>>
-                                                <label class="form-check-label" for="<?= esc($modulo . '-' . $accion) ?>"><?= esc($etiqueta) ?></label>
-                                            </div>
-                                        <?php endforeach ?>
+                            <!-- Módulo: Usuarios -->
+                            <div class="border rounded p-3 mb-3">
+                                <h6 class="fw-semibold mb-3">Usuarios</h6>
+                                <div class="d-flex flex-wrap gap-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="users-view" name="permissions[]" value="users.view" checked>
+                                        <label class="form-check-label" for="users-view">Ver</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="users-create" name="permissions[]" value="users.create" checked>
+                                        <label class="form-check-label" for="users-create">Crear</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="users-edit" name="permissions[]" value="users.edit" checked>
+                                        <label class="form-check-label" for="users-edit">Editar</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="users-block" name="permissions[]" value="users.block" checked>
+                                        <label class="form-check-label" for="users-block">Bloquear</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="users-delete" name="permissions[]" value="users.delete">
+                                        <label class="form-check-label" for="users-delete">Borrar</label>
                                     </div>
                                 </div>
-                            <?php endforeach ?>
+                            </div>
+
+                            <!-- Módulo: Tickets -->
+                            <div class="border rounded p-3 mb-3">
+                                <h6 class="fw-semibold mb-3">Tickets</h6>
+                                <div class="d-flex flex-wrap gap-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-view" name="permissions[]" value="tickets.view" checked>
+                                        <label class="form-check-label" for="tickets-view">Ver</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-create" name="permissions[]" value="tickets.create" checked>
+                                        <label class="form-check-label" for="tickets-create">Crear</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-edit" name="permissions[]" value="tickets.edit">
+                                        <label class="form-check-label" for="tickets-edit">Editar</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-assign" name="permissions[]" value="tickets.assign">
+                                        <label class="form-check-label" for="tickets-assign">Asignar soporte</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-block" name="permissions[]" value="tickets.block">
+                                        <label class="form-check-label" for="tickets-block">Bloquear</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="tickets-delete" name="permissions[]" value="tickets.delete">
+                                        <label class="form-check-label" for="tickets-delete">Borrar</label>
+                                    </div>
+                                </div>
+                            </div>
 
                             <button type="submit" class="btn btn-primary">Actualizar</button>
                             <button type="reset" class="btn btn-outline-secondary ms-1">Cancelar</button>
                         </form>
                     </div>
-
                     <!-- Access Registration tab -->
                     <div
                         class="tab-pane fade <?= $activeTab === 'access_registration' ? 'show active' : '' ?>"
