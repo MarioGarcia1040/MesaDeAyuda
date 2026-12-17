@@ -53,8 +53,12 @@ class AuthGroups extends ShieldAuthGroups
             'title'       => 'Developer',
             'description' => 'Site programmers.',
         ],
+        'support' => [
+            'title'       => 'Soporte',
+            'description' => 'Customer support staff.',
+        ],
         'user' => [
-            'title'       => 'User',
+            'title'       => 'Usuario',
             'description' => 'General users of the site. Often customers.',
         ],
         'beta' => [
@@ -78,7 +82,12 @@ class AuthGroups extends ShieldAuthGroups
         'users.create'        => 'Can create new non-admin users',
         'users.edit'          => 'Can edit existing non-admin users',
         'users.delete'        => 'Can delete existing non-admin users',
+        'users.list'          => 'Can view the list of users',
         'beta.access'         => 'Can access beta-level features',
+        'tickets.create'      => 'Can create new support tickets',
+        'tickets.own'         => 'Can view and manage own support tickets',
+        'tickets.assigned'    => 'Can view and manage assigned support tickets',
+        'tickets.view-all'    => 'Can view all support tickets',
     ];
 
     /**
@@ -94,12 +103,15 @@ class AuthGroups extends ShieldAuthGroups
             'admin.*',
             'users.*',
             'beta.*',
+            'tickets.*',
         ],
         'admin' => [
             'admin.access',
             'users.create',
             'users.edit',
             'users.delete',
+            'users.list',
+            'tickets.*',
             'beta.access',
         ],
         'developer' => [
@@ -109,9 +121,19 @@ class AuthGroups extends ShieldAuthGroups
             'users.edit',
             'beta.access',
         ],
-        'user' => [],
+        'user' => [
+            'tickets.own',
+            'tickets.create',
+        ],
         'beta' => [
             'beta.access',
+        ],
+        'support' => [
+            'users.list',
+            'tickets.assigned',
+            'tickets.view-all',
+            'tickets.own',
+            'tickets.create',
         ],
     ];
 }

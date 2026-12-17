@@ -59,12 +59,14 @@ $isSectionActive = fn(string $segment) => str_starts_with($currentUri, $segment)
                         <p>Mi cuenta</p>
                     </a>
                 </li>
+                <?php if (auth()->user()->can('users.list')): ?>
                 <li class="nav-item">
                     <a href="<?= site_url('users') ?>" class="nav-link <?= $isActive('users') ? 'active' : '' ?>">
                         <i class="nav-icon bi bi-people"></i>
                         <p>Usuarios</p>
                     </a>
                 </li>
+                <?php endif; ?>
                 <?php $ticketsOpen = $isSectionActive('tickets'); ?>
                 <?php helper('tickets'); $activos = active_tickets_count(); ?>
                 <li class="nav-item <?= $ticketsOpen ? 'menu-open' : '' ?>">
@@ -84,6 +86,7 @@ $isSectionActive = fn(string $segment) => str_starts_with($currentUri, $segment)
                                 <p>Mis Tickets</p>
                             </a>
                         </li>
+                        <?php if (auth()->user()->can('tickets.view-all')): ?>
                         <li class="nav-item">
                             <a href="<?= site_url('tickets/all') ?>"
                                 class="nav-link <?= $isActive('tickets/all') ? 'active' : '' ?>">
@@ -91,6 +94,8 @@ $isSectionActive = fn(string $segment) => str_starts_with($currentUri, $segment)
                                 <p>Todos</p>
                             </a>
                         </li>
+                        <?php endif; ?>
+                        <?php if (auth()->user()->can('tickets.assigned')): ?>
                         <li class="nav-item">
                             <a href="<?= site_url('tickets/assigned') ?>"
                                 class="nav-link <?= $isActive('tickets/assigned') ? 'active' : '' ?>">
@@ -98,6 +103,7 @@ $isSectionActive = fn(string $segment) => str_starts_with($currentUri, $segment)
                                 <p>Asignados</p>
                             </a>
                         </li>
+                        <?php endif; ?>
                     </ul>
                 </li>
 

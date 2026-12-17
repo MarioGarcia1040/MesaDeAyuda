@@ -14,27 +14,27 @@ service('auth')->routes($routes);
 
 $routes->get('/', 'Home::index');
 
-$routes->group('', ['filter' => ['session', 'group:admin,user']], function ($routes) {
+$routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->get('dashboard', 'DashboardController::index', ['as' => 'dashboard']);
-    $routes->get('profile', 'ProfileController::index', ['as' => 'profile']);
 });
 
-$routes->group('profile', ['filter' => ['session', 'group:admin,user']], function ($routes) {
+$routes->group('profile', ['filter' => 'session'], static function ($routes) {
+    $routes->get('', 'ProfileController::index', ['as' => 'profile']);
     $routes->post('update-password', 'ProfileController::changePassword');
     $routes->post('update-email', 'ProfileController::updateEmail');
     $routes->post('update-profile', 'ProfileController::updateProfile');
-    $routes->get('avatar/(:segment)/(:segment)', 'ProfileController::avatar/$1/$2');    
+    $routes->get('avatar/(:segment)/(:segment)', 'ProfileController::avatar/$1/$2');
 });
 
-$routes->group('tickets', ['filter' => ['session', 'group:admin,user']], function ($routes) {
-    $routes->get('my-tickets', 'TicketsController::myTickets', ['as' => 'tickets.my-tickets']);
-    $routes->get('all', 'TicketsController::all', ['as' => 'tickets.all']);
-    $routes->get('assigned', 'TicketsController::assigned', ['as' => 'tickets.assigned']);
-    $routes->post('create', 'TicketsController::create', ['as' => 'tickets.create']);
+$routes->group('tickets', static function ($routes) {
+    $routes->get('my-tickets', 'TicketsController::myTickets', ['as' => 'tickets.my-tickets', 'filter' => ['session', 'permission:tickets.own']]);
+    $routes->get('all', 'TicketsController::all', ['as' => 'tickets.all', 'filter' => ['session', 'permission:tickets.view-all']]);
+    $routes->get('assigned', 'TicketsController::assigned', ['as' => 'tickets.assigned', 'filter' => ['session', 'permission:tickets.assigned']]);
+    $routes->post('create', 'TicketsController::create', ['as' => 'tickets.create', 'filter' => ['session', 'permission:tickets.create']]);
 });
 
-$routes->group('users', ['filter' => ['session', 'group:admin,user']], function ($routes) {
-    $routes->get('', 'UsersController::index', ['as' => 'users']);
-    $routes->post('add', 'UsersController::add', ['as' => 'users.add']);
-    $routes->get('edit/(:num)', 'UsersController::editUser/$1', ['as' => 'users.edit-user']);
+$routes->group('users', static function ($routes) {
+    $routes->get('', 'UsersController::index', ['as' => 'users', 'filter' => ['session', 'permission:users.list']]);
+    $routes->post('add', 'UsersController::add', ['as' => 'users.add', 'filter' => ['session', 'permission:users.create']]);
+    $routes->get('edit/(:num)', 'UsersController::editUser/$1', ['as' => 'users.edit-user', 'filter' => ['session', 'permission:users.edit']]);
 });
