@@ -37,10 +37,13 @@ Seguridad.
 (sin cambios pendientes)
 
 
-[0.12.0] - 2026-12-17
+[0.12.0] - 2026-12-18
 ----------------------------------------------------------------------------
 Agregado
    - Control de acceso por roles y permisos
+   
+Corregido
+   - Error que mostraba opcion asignar agente de soporte
    
 
 [0.11.0] - 2026-12-17

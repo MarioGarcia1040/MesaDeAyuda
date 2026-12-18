@@ -31,6 +31,7 @@ class TicketsController extends BaseController
             'users'                 => $userModel->getUsersWithProfileDetails(),
             'applicant'             => auth()->id(),
             'canCreateTicket'       => true,
+            'canAssignTicket'       => false,
         ]);
     }
 
@@ -49,6 +50,7 @@ class TicketsController extends BaseController
             'users'                 => $userModel->getUsersWithProfileDetails(),
             'applicant'             => null,
             'canCreateTicket'       => true,
+            'canAssignTicket'       => true,
         ]);
     }
 
@@ -67,6 +69,7 @@ class TicketsController extends BaseController
             'users'                 => $userModel->getUsersWithProfileDetails(),
             'applicant'             => null,
             'canCreateTicket'       => false,
+            'canAssignTicket'       => false,
         ]);
     }
 
