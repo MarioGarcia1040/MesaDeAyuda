@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de usuarios.
- * 26-Septiembre-2026 | 06-Diciembre-2026
+ * 26-Septiembre-2026 | 19-Diciembre-2026
  * 
  */
 
@@ -103,7 +103,6 @@ class UsersController extends BaseController
         } catch (\Throwable $e) {
             $db->transRollback();
             log_message('error', 'Error al crear usuario: ' . $e->getMessage());
-            session()->setFlashdata('error', 'Error al crear el usuario.');
 
             return $this->response
                 ->setStatusCode(500)
@@ -178,10 +177,22 @@ class UsersController extends BaseController
         return $token;
     }
 
-    public function delete($id)
+    public function delete()
     {
-        $userModel = model(UserModel::class);
-        $user      = $userModel->find($id);
+        $userId = (int) $this->request->getPost('user_id');
+
+        if (! $userId) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'ID de usuario no proporcionado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        $users = auth()->getProvider();
+        $user  = $users->findById($userId);
 
         if (! $user) {
             return $this->response
@@ -193,15 +204,33 @@ class UsersController extends BaseController
                 ]);
         }
 
-        if ($userModel->delete($id)) {
-            session()->setFlashdata('success', 'Usuario eliminado correctamente.');
-            return $this->response->setJSON([
-                'success'  => true,
-                'redirect' => site_url('users'),
-                'csrf'     => csrf_hash(),
-            ]);
-        } else {
-            session()->setFlashdata('error', 'Error al eliminar el usuario.');
+        if ($user->id === auth()->user()->id) {
+            return $this->response
+                ->setStatusCode(403)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'No puedes eliminar tu propio usuario.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        if ($user->inGroup('superadmin')) {
+            return $this->response
+                ->setStatusCode(403)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'No puedes eliminar un super administrador.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        try {
+            if (! $users->delete($userId)) {
+                throw new \RuntimeException('delete() devolvió false para el usuario ' . $userId);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Error al eliminar usuario: ' . $e->getMessage());
+
             return $this->response
                 ->setStatusCode(500)
                 ->setJSON([
@@ -210,5 +239,164 @@ class UsersController extends BaseController
                     'csrf'    => csrf_hash(),
                 ]);
         }
+
+        session()->setFlashdata('success', 'Usuario eliminado correctamente.');
+
+        return $this->response->setJSON([
+            'success'  => true,
+            'redirect' => site_url('users'),
+            'csrf'     => csrf_hash(),
+        ]);
+    }
+
+    public function ban()
+    {
+        $userId = (int) $this->request->getPost('user_id');
+        $reason = mb_strtolower(trim((string) $this->request->getPost('reason')), 'UTF-8');
+        $reason = mb_substr($reason, 0, 255, 'UTF-8');
+
+        if (! $userId) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'ID de usuario no proporcionado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        $users = auth()->getProvider();
+        $user  = $users->findById($userId);
+
+        if (! $user) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        if ((int)$user->id === (int)auth()->user()->id) {
+            return $this->response
+                ->setStatusCode(403)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'No puedes bloquear tu propio usuario.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        if ($user->inGroup('superadmin')) {
+            return $this->response
+                ->setStatusCode(403)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'No puedes bloquear un super administrador.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        if ($user->isBanned()) {
+            return $this->response
+                ->setStatusCode(409)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'El usuario ya está bloqueado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        try {
+            $user->ban($reason ?: null);
+
+            if (! $users->save($user)) {
+                throw new \RuntimeException(implode(' ', $users->errors()) ?: 'save() devolvió false para el usuario ' . $userId);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Error al bloquear usuario: ' . $e->getMessage());
+
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Error al bloquear el usuario.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        session()->setFlashdata('success', 'Usuario bloqueado correctamente.');
+
+        return $this->response->setJSON([
+            'success'  => true,
+            'redirect' => site_url('users'),
+            'csrf'     => csrf_hash(),
+        ]);
+    }
+
+    public function unban()
+    {
+
+        $userId = (int) $this->request->getPost('user_id');
+
+        if (! $userId) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'ID de usuario no proporcionado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        $users = auth()->getProvider();
+        $user  = $users->findById($userId);
+
+        if (! $user) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        if (! $user->isBanned()) {
+            return $this->response
+                ->setStatusCode(409)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'El usuario no está bloqueado.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        try {
+            $user->unBan();
+
+            if (! $users->save($user)) {
+                throw new \RuntimeException(implode(' ', $users->errors()) ?: 'save() devolvió false para el usuario ' . $userId);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Error al desbloquear usuario: ' . $e->getMessage());
+
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Error al desbloquear el usuario.',
+                    'csrf'    => csrf_hash(),
+                ]);
+        }
+
+        session()->setFlashdata('success', 'Usuario desbloqueado correctamente.');
+
+        return $this->response->setJSON([
+            'success'  => true,
+            'redirect' => site_url('users'),
+            'csrf'     => csrf_hash(),
+        ]);
     }
 }

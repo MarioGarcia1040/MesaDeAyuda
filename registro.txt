@@ -41,6 +41,8 @@ Seguridad.
 ----------------------------------------------------------------------------
 Agregado
    - Control de acceso por roles y permisos
+   - Eliminar usuario habilitado
+   - Bloqueo y desbloqueo de usuarios
    
 Corregido
    - Error que mostraba opcion asignar agente de soporte

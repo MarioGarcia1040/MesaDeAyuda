@@ -157,14 +157,18 @@
                                                 aria-label="Editar <?= esc($nombreCompleto, 'attr') ?>">
                                                 <i class="bi bi-pencil" aria-hidden="true"></i>
                                             </a>
+                                            <?php $banned = $user->isBanned(); ?>
                                             <button type="button"
-                                                class="btn btn-outline-warning"
+                                                class="btn <?= $banned ? 'btn-outline-success' : 'btn-outline-warning' ?>"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#modal-ban-user"
                                                 data-user-id="<?= (int) $user->user_id ?>"
                                                 data-user-name="<?= esc($nombreCompleto, 'attr') ?>"
-                                                aria-label="Bloquear <?= esc($nombreCompleto, 'attr') ?>">
-                                                <i class="bi bi-ban" aria-hidden="true"></i>
+                                                data-user-email="<?= esc($user->email, 'attr') ?>"
+                                                data-ban-reason="<?= $banned ? esc((string) $user->getBanMessage(), 'attr') : '' ?>"
+                                                data-action="<?= $banned ? 'unban' : 'ban' ?>"
+                                                aria-label="<?= $banned ? 'Desbloquear' : 'Bloquear' ?> <?= esc($nombreCompleto, 'attr') ?>">
+                                                <i class="bi <?= $banned ? 'bi-unlock' : 'bi-lock' ?>" aria-hidden="true"></i>
                                             </button>
                                             <button type="button"
                                                 class="btn btn-outline-danger"
@@ -172,6 +176,7 @@
                                                 data-bs-target="#modal-delete-user"
                                                 data-user-id="<?= (int) $user->user_id ?>"
                                                 data-user-name="<?= esc($nombreCompleto, 'attr') ?>"
+                                                data-user-email="<?= esc($email, 'attr') ?>"
                                                 aria-label="Eliminar <?= esc($nombreCompleto, 'attr') ?>">
                                                 <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
@@ -224,21 +229,21 @@
 </div>
 
 <div class="modal fade" id="modal-add-user" tabindex="-1"
-    ari a-labelledby="modal-add-user-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
+    aria-labelledby="modal-add-user-label" aria-hidden="true">
+    <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="modal-add-user-label">Nuevo Usuario</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
+            <form id="userAddForm" action="<?= base_url('users/add') ?>" method="post" novalidate>
+                <?= csrf_field() ?>
 
-            <div class="modal-body">
-                <form id="userAddForm" action="<?= base_url('users/add') ?>" method="post" novalidate>
-                    <?= csrf_field() ?>
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="modal-add-user-label">Nuevo usuario</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
 
-                    <div id="userAddFormAlert" class="alert alert-danger d-none"></div>
+                <div class="modal-body">
+                    <div id="userAddFormAlert" class="alert alert-danger d-none" role="alert"></div>
 
-                    <div class="input-group has-validation mb-3">
+                    <div class="input-group has-validation">
                         <div class="form-floating">
                             <input type="email" class="form-control" id="floatingAddUserInput"
                                 name="email" inputmode="email" autocomplete="email"
@@ -250,86 +255,79 @@
                         </span>
                         <div class="invalid-feedback"></div>
                     </div>
+                </div>
 
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary" id="userAddFormSubmit">Guardar</button>
-                    </div>
-                </form>
-            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="userAddFormSubmit">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="modal fade" id="modal-ban-user" tabindex="-1"
-    ari a-labelledby="modal-ban-user-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
+    aria-labelledby="modal-ban-user-label" aria-hidden="true">
+    <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="modal-ban-user-label">Bloquear Usuario</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
+            <form id="userBanForm" action="<?= base_url('users/ban') ?>" method="post" novalidate>
+                <?= csrf_field() ?>
+                <input type="hidden" name="user_id" id="banUserId">
 
-            <div class="modal-body">
-                <form id="userBanForm" action="<?= base_url('users/ban') ?>" method="post" novalidate>
-                    <?= csrf_field() ?>
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="modal-ban-user-label">Bloquear usuario</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
 
-                    <div id="userBanFormAlert" class="alert alert-danger d-none"></div>
+                <div class="modal-body">
+                    <div id="userBanFormAlert" class="alert alert-danger d-none" role="alert"></div>
+                    <p class="mb-1"><strong>Nombre:</strong> <span id="banUserName"></span></p>
+                    <p class="mb-1"><strong>Email:</strong> <span id="banUserEmail"></span></p>
+                    <p class="mb-1 d-none" id="banReasonInfo">
+                        <strong>Motivo del bloqueo:</strong> <span id="banReasonText"></span>
+                    </p>
 
-                    <div class="input-group has-validation mb-3">
-                        <div class="form-floating">
-                            <input type="email" class="form-control" id="floatingBanUserInput"
-                                name="email" inputmode="email" autocomplete="email"
-                                placeholder="<?= lang('Auth.email') ?>">
-                            <label for="floatingBanUserInput"><?= lang('Auth.email') ?></label>
-                        </div>
-                        <span class="input-group-text">
-                            <i class="bi bi-person" aria-hidden="true"></i>
-                        </span>
-                        <div class="invalid-feedback"></div>
+                    <div class="form-floating mt-3" id="banReasonGroup">
+                        <textarea class="form-control text-lowercase" id="banReason" name="reason"
+                            placeholder="Motivo" maxlength="255" style="height: 90px"></textarea>
+                        <label for="banReason">Motivo (opcional)</label>
                     </div>
 
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary" id="userBanFormSubmit">Guardar</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning" id="userBanFormSubmit">Bloquear</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <div class="modal fade" id="modal-delete-user" tabindex="-1"
-    ari a-labelledby="modal-delete-user-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
+    aria-labelledby="modal-delete-user-label" aria-hidden="true">
+    <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="modal-delete-user-label">Eliminar Usuario</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
+            <form id="userDeleteForm" action="<?= base_url('users/delete') ?>" method="post" novalidate>
+                <?= csrf_field() ?>
+                <input type="hidden" name="user_id" id="deleteUserId">
 
-            <div class="modal-body">
-                <form id="userDeleteForm" action="<?= base_url('users/delete') ?>" method="post" novalidate>
-                    <?= csrf_field() ?>
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="modal-delete-user-label">Eliminar usuario</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
 
+                <div class="modal-body">
                     <div id="userDeleteFormAlert" class="alert alert-danger d-none"></div>
+                    <p class="mb-1"><strong>Nombre:</strong> <span id="deleteUserName"></span></p>
+                    <p class="mb-1"><strong>Email:</strong> <span id="deleteUserEmail"></span></p>
+                </div>
 
-                    <div class="input-group has-validation mb-3">
-                        <div class="form-floating">
-                            <input type="email" class="form-control" id="floatingDeleteUserInput"
-                                name="email" inputmode="email" autocomplete="email"
-                                placeholder="<?= lang('Auth.email') ?>">
-                            <label for="floatingDeleteUserInput"><?= lang('Auth.email') ?></label>
-                        </div>
-                        <span class="input-group-text">
-                            <i class="bi bi-envelope" aria-hidden="true"></i>
-                        </span>
-                        <div class="invalid-feedback"></div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary" id="userDeleteFormSubmit">Guardar</button>
-                    </div>
-                </form>
-            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger" id="userDeleteFormSubmit">Eliminar</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -569,6 +567,217 @@
         window.addEventListener('pageshow', (e) => {
             if (e.persisted) {
                 btn.disabled = false;
+                hideLoader();
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const banModal = document.getElementById('modal-ban-user');
+        const banForm = document.getElementById('userBanForm');
+        const banAlert = document.getElementById('userBanFormAlert');
+        const banBtn = document.getElementById('userBanFormSubmit');
+        const banTitle = document.getElementById('modal-ban-user-label');
+        const banReason = document.getElementById('banReason');
+        const reasonBox = document.getElementById('banReasonGroup');
+        const csrfName = '<?= csrf_token() ?>';
+        const reasonInfo = document.getElementById('banReasonInfo');
+        const reasonText = document.getElementById('banReasonText');
+
+        const baseUrl = '<?= base_url('users') ?>';
+
+        const config = {
+            ban: {
+                title: 'Bloquear usuario',
+                button: 'Bloquear',
+                btnClass: 'btn-warning',
+                loader: 'Bloqueando usuario...',
+                showReason: true,
+            },
+            unban: {
+                title: 'Desbloquear usuario',
+                button: 'Desbloquear',
+                btnClass: 'btn-success',
+                loader: 'Desbloqueando usuario...',
+                showReason: false,
+            },
+        };
+
+        let current = config.ban;
+
+        const showAlert = (msg) => {
+            banAlert.textContent = msg;
+            banAlert.classList.remove('d-none');
+        };
+
+        banModal.addEventListener('show.bs.modal', (event) => {
+            const {
+                userId,
+                userName,
+                userEmail,
+                action,
+                banReason: motivo
+            } = event.relatedTarget.dataset;
+            const type = action === 'unban' ? 'unban' : 'ban';
+            current = config[type];
+
+            banForm.action = `${baseUrl}/${type}`;
+            document.getElementById('banUserId').value = userId;
+            document.getElementById('banUserName').textContent = userName;
+            document.getElementById('banUserEmail').textContent = userEmail;
+
+            banTitle.textContent = current.title;
+            banBtn.textContent = current.button;
+            banBtn.classList.remove('btn-warning', 'btn-success');
+            banBtn.classList.add(current.btnClass);
+
+            reasonBox.classList.toggle('d-none', !current.showReason);
+            banReason.value = '';
+
+            // Motivo del bloqueo (solo al desbloquear)
+            reasonInfo.classList.toggle('d-none', type !== 'unban');
+            reasonText.textContent = motivo || 'Sin motivo registrado';
+
+            banAlert.classList.add('d-none');
+        });
+
+        banForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            banAlert.classList.add('d-none');
+            banBtn.disabled = true;
+            showLoader(current.loader);
+            let redirecting = false;
+
+            try {
+                const response = await fetch(banForm.action, {
+                    method: 'POST',
+                    body: new FormData(banForm),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                });
+
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (_) {}
+
+                if (data?.csrf) {
+                    document.querySelectorAll(`input[name="${csrfName}"]`)
+                        .forEach(input => input.value = data.csrf);
+                }
+
+                if (response.ok && data?.success && data?.redirect) {
+                    redirecting = true;
+                    bootstrap.Modal.getInstance(banModal)?.hide();
+                    window.location.href = data.redirect;
+                    return;
+                }
+
+                showAlert(data?.message ?? 'Ocurrió un error inesperado. Intente de nuevo.');
+
+            } catch (err) {
+                showAlert('No se pudo conectar con el servidor.');
+            } finally {
+                if (!redirecting) {
+                    hideLoader();
+                    banBtn.disabled = false;
+                }
+            }
+        });
+
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                banBtn.disabled = false;
+                hideLoader();
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const deleteModal = document.getElementById('modal-delete-user');
+        const deleteForm = document.getElementById('userDeleteForm');
+        const deleteAlert = document.getElementById('userDeleteFormAlert');
+        const deleteBtn = document.getElementById('userDeleteFormSubmit');
+        const csrfName = '<?= csrf_token() ?>';
+
+        const showAlert = (msg) => {
+            deleteAlert.textContent = msg;
+            deleteAlert.classList.remove('d-none');
+        };
+
+        // Pasar los datos del botón al modal
+        deleteModal.addEventListener('show.bs.modal', (event) => {
+            const {
+                userId,
+                userName,
+                userEmail
+            } = event.relatedTarget.dataset;
+
+            document.getElementById('deleteUserId').value = userId;
+            document.getElementById('deleteUserName').textContent = userName;
+            document.getElementById('deleteUserEmail').textContent = userEmail;
+
+            deleteAlert.classList.add('d-none');
+        });
+
+        // Enviar por fetch
+        deleteForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // evita ver el JSON crudo
+            deleteAlert.classList.add('d-none');
+            deleteBtn.disabled = true;
+            showLoader('Eliminando usuario...');
+            let redirecting = false;
+
+            try {
+                const response = await fetch(deleteForm.action, {
+                    method: 'POST',
+                    body: new FormData(deleteForm),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                });
+
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (_) {}
+
+                if (data?.csrf) {
+                    const input = deleteForm.querySelector(`input[name="${csrfName}"]`);
+                    if (input) input.value = data.csrf;
+                }
+
+                // Éxito, o error con flash: redirige y el layout muestra el mensaje
+                if (data?.redirect) {
+                    redirecting = true;
+                    bootstrap.Modal.getInstance(deleteModal)?.hide();
+                    window.location.href = data.redirect;
+                    return;
+                }
+
+                // Error sin flash: se queda en el modal
+                showAlert(data?.message ?? 'Ocurrió un error inesperado. Intente de nuevo.');
+
+            } catch (err) {
+                showAlert('No se pudo conectar con el servidor.');
+            } finally {
+                if (!redirecting) {
+                    hideLoader();
+                    deleteBtn.disabled = false;
+                }
+            }
+        });
+
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                deleteBtn.disabled = false;
                 hideLoader();
             }
         });
