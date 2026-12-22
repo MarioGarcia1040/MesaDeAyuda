@@ -6,7 +6,7 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = 'app89106@gmail.com';
+    public string $fromEmail  = 'shoeiprueba@gmail.com';
     public string $fromName   = 'Sistema - Shoei';
     public string $recipients = '';
 
@@ -38,17 +38,17 @@ class Email extends BaseConfig
     /**
      * SMTP Username
      */
-    public string $SMTPUser = 'app89106@gmail.com';
+    public string $SMTPUser = 'shoeiprueba@gmail.com';
 
     /**
      * SMTP Password
      */
-    public string $SMTPPass = 'lyaeitgytqkrkmco';
+    public string $SMTPPass = 'irmhiorcnfnxwkxz';
 
     /**
      * SMTP Port
      */
-    public int $SMTPPort = 465;
+    public int $SMTPPort = 587;
 
     /**
      * SMTP Timeout (in seconds)
@@ -67,7 +67,7 @@ class Email extends BaseConfig
      *             to the server. 'ssl' means implicit SSL. Connection on port
      *             465 should set this to ''.
      */
-    public string $SMTPCrypto = 'ssl';
+    public string $SMTPCrypto = 'tls';
 
     /**
      * Enable word-wrap

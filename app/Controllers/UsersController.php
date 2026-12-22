@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de usuarios.
- * 26-Septiembre-2026 | 19-Diciembre-2026
+ * 26-Septiembre-2026 | 21-Diciembre-2026
  * 
  */
 
@@ -30,13 +30,8 @@ class UsersController extends BaseController
         ]);
     }
 
-    public function editUser($id)
+    public function detailUser($id)
     {
-        /* Solo admin, o el propio usuario
-        if (! $current->inGroup('admin') && $current->id !== (int) $id) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
-        }*/
-
         $user = model(UserModel::class)->find($id);
 
         if (! $user) {
@@ -398,5 +393,114 @@ class UsersController extends BaseController
             'redirect' => site_url('users'),
             'csrf'     => csrf_hash(),
         ]);
+    }
+
+    public function updatePassword()
+    {
+        $admin = auth()->user();
+
+        if ($admin === null || ! $admin->can('users.edit')) {
+            return $this->passwordError('No tienes permiso para realizar esta acción.');
+        }
+
+        $userId = (int) $this->request->getPost('user_id');
+        $user   = $userId > 0 ? auth()->getProvider()->findById($userId) : null;
+
+        if ($user === null) {
+            return $this->passwordError('Usuario no encontrado.');
+        }
+
+        if ($user->inGroup('superadmin') && ! $admin->inGroup('superadmin')) {
+            return $this->passwordError('No puedes modificar a un superadministrador.');
+        }
+
+        if (! $this->validate('changePasswordMagic')) {
+            return redirect()->back()
+                ->with('errors', $this->validator->getErrors())
+                ->with('tab', 'password');
+        }
+
+        try {
+            $user->setPassword($this->request->getPost('new-password'));
+            auth()->getProvider()->save($user);
+
+            auth('session')->getAuthenticator()->forget($user);
+        } catch (\CodeIgniter\Shield\Exceptions\ValidationException $e) {
+            return $this->passwordError($e->getMessage(), 'new-password');
+        }
+
+        log_message('notice', "Usuario {$admin->id} cambió la contraseña del usuario {$user->id}");
+
+        return redirect()->back()
+            ->with('success', 'Contraseña actualizada correctamente')
+            ->with('tab', 'password');
+    }
+
+    private function passwordError(string $mensaje, string $campo = 'user_id')
+    {
+        return redirect()->back()
+            ->with('errors', [$campo => $mensaje])
+            ->with('tab', 'password');
+    }
+
+    public function updateEmail()
+    {
+        $admin = auth()->user();
+
+        if ($admin === null || ! $admin->can('users.edit')) {
+            return $this->emailError('No tienes permiso para realizar esta acción.');
+        }
+
+        $userId = (int) $this->request->getPost('user_id');
+        $user   = $userId > 0 ? auth()->getProvider()->findById($userId) : null;
+
+        if ($user === null) {
+            return $this->emailError('Usuario no encontrado.');
+        }
+
+        if ($user->inGroup('superadmin') && ! $admin->inGroup('superadmin')) {
+            return $this->emailError('No puedes modificar a un superadministrador.');
+        }
+
+        $post = $this->request->getPost();
+        $post['profile-new-email'] = strtolower(trim($post['profile-new-email'] ?? ''));
+
+        if (! $this->validateData($post, 'updateUserEmail')) {
+            return redirect()->back()->withInput()
+                ->with('errors', $this->validator->getErrors())
+                ->with('tab', 'email');
+        }
+
+        $newEmail = $post['profile-new-email'];
+
+        if ($newEmail === strtolower((string) $user->email)) {
+            return $this->emailError('El email es igual al actual.');
+        }
+
+        if (model(UserModel::class)->emailInUse($newEmail, $user->id)) {
+            return $this->emailError('Este email ya está registrado.');
+        }
+
+        try {
+            $user->email = $newEmail;
+            auth()->getProvider()->save($user);
+        } catch (\CodeIgniter\Shield\Exceptions\ValidationException | \CodeIgniter\Database\Exceptions\DatabaseException $e) {
+            log_message('error', 'Cambio de email falló: ' . $e->getMessage());
+
+            return $this->emailError('No se pudo actualizar el email.');
+        }
+
+        log_message('notice', "Usuario {$admin->id} cambió el email del usuario {$user->id}");
+
+        return redirect()->back()
+            ->with('success', 'Email actualizado correctamente')
+            ->with('tab', 'email');
+    }
+
+    private function emailError(string $mensaje, string $campo = 'profile-new-email')
+    {
+        return redirect()->back()->withInput()
+            ->with('errors', [$campo => $mensaje])
+            ->with('tab', 'email');
     }
 }

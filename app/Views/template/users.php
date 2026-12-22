@@ -152,7 +152,7 @@
                                     <td><?= esc($fecha) ?></td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
-                                            <a href="<?= site_url('users/edit/' . (int) $user->user_id) ?>"
+                                            <a href="<?= site_url('users/detail/' . (int) $user->user_id) ?>"
                                                 class="btn btn-outline-secondary"
                                                 aria-label="Editar <?= esc($nombreCompleto, 'attr') ?>">
                                                 <i class="bi bi-pencil" aria-hidden="true"></i>

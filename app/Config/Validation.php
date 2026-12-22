@@ -89,6 +89,14 @@ class Validation extends BaseConfig
         ],
     ];
 
+    public array $updateUserEmail = [
+        'profile-new-email' => [
+            'label'  => 'Nuevo email',
+            'rules'  => 'required|valid_email|max_length[100]',
+            'errors' => ['valid_email' => 'El email ingresado no es válido.'],
+        ],
+    ];
+
     public array $updateProfile = [
         'profile-first-name' => [
             'label' => 'Nombre(s)',

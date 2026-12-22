@@ -10,7 +10,7 @@
 
 <?php
 $errors    = session('errors') ?? [];
-$flashTab  = $activeTab ?? session('tab');
+$flashTab  = session('tab') ?? $activeTab ?? null;
 $activeTab = $flashTab ?? 'settings';
 
 $base = 'users/' . $user->id;
@@ -122,7 +122,13 @@ $tz   = 'America/Mexico_City';
                     </li>
                 </ul>
             </div>
+
             <div class="card-body">
+
+                <?php if (isset($errors['user_id'])): ?>
+                    <div class="alert alert-danger"><?= esc($errors['user_id']) ?></div>
+                <?php endif ?>
+
                 <div class="tab-content">
 
                     <!-- Settings tab -->
@@ -131,7 +137,7 @@ $tz   = 'America/Mexico_City';
                         id="settings"
                         role="tabpanel"
                         aria-labelledby="settings-tab">
-                        <form class="row g-3" action="<?= base_url($base . '/perfil') ?>" method="POST" enctype="multipart/form-data" novalidate>
+                        <form class="row g-3" action="<?= base_url('/users/update-profile') ?>" method="POST" enctype="multipart/form-data" novalidate>
                             <?= csrf_field() ?>
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-first-name"> Nombre(s) </label>
@@ -200,8 +206,10 @@ $tz   = 'America/Mexico_City';
                         id="email"
                         role="tabpanel"
                         aria-labelledby="email-tab">
-                        <form class="row g-3" action="<?= base_url($base . '/email') ?>" method="POST" novalidate>
+                        <form class="row g-3" action="<?= url_to('users.update-email') ?>" method="POST" novalidate>
                             <?= csrf_field() ?>
+
+                            <input type="hidden" name="user_id" value="<?= esc($user->id, 'attr') ?>" />
 
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-current-email"> Actual </label>
@@ -242,8 +250,10 @@ $tz   = 'America/Mexico_City';
                         id="password"
                         role="tabpanel"
                         aria-labelledby="password-tab">
-                        <form class="row g-3" action="<?= base_url($base . '/password') ?>" method="POST" novalidate>
+                        <form class="row g-3" action="<?= url_to('users.update-password') ?>" method="POST" novalidate>
                             <?= csrf_field() ?>
+
+                            <input type="hidden" name="user_id" value="<?= esc($user->id, 'attr') ?>" />
 
                             <div class="col-md-12">
                                 <label class="form-label" for="new-password">Nueva</label>
@@ -274,7 +284,7 @@ $tz   = 'America/Mexico_City';
                         </form>
                     </div>
 
-                     <!-- RBAC tab -->
+                    <!-- RBAC tab -->
                     <div
                         class="tab-pane fade <?= ($activeTab ?? '') === 'rbac' ? 'show active' : '' ?>"
                         id="rbac"
@@ -354,6 +364,7 @@ $tz   = 'America/Mexico_City';
                             <button type="reset" class="btn btn-outline-secondary ms-1">Cancelar</button>
                         </form>
                     </div>
+
                     <!-- Access Registration tab -->
                     <div
                         class="tab-pane fade <?= $activeTab === 'access_registration' ? 'show active' : '' ?>"
@@ -411,7 +422,9 @@ $tz   = 'America/Mexico_City';
 <?= $this->endSection() ?>
 
 <?= $this->section('js') ?>
+
 <script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         IMask(document.getElementById('profile-phone'), {
@@ -419,6 +432,7 @@ $tz   = 'America/Mexico_City';
         });
     });
 </script>
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         // Clave propia para no mezclar con la pestaña de "Mi cuenta"
@@ -441,6 +455,7 @@ $tz   = 'America/Mexico_City';
         });
     });
 </script>
+
 <script>
     document.addEventListener('click', (e) => {
         const img = e.target.closest('.avatar-zoom');

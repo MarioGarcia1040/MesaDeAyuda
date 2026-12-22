@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Rutas de la aplicación.
- * 29-Septiembre-2026 | 19-Noviembre-2026
+ * 29-Septiembre-2026 | 22-Noviembre-2026
  * 
  */
 
@@ -39,5 +39,7 @@ $routes->group('users', static function ($routes) {
     $routes->post('delete', 'UsersController::delete', ['as' => 'users.delete', 'filter' => ['session', 'permission:users.delete']]);
     $routes->post('ban', 'UsersController::ban', ['as' => 'users.ban', 'filter' => ['session', 'permission:users.ban']]);
     $routes->post('unban', 'UsersController::unban', ['as' => 'users.unban', 'filter' => ['session', 'permission:users.unban']]);
-    $routes->get('edit/(:num)', 'UsersController::editUser/$1', ['as' => 'users.edit-user', 'filter' => ['session', 'permission:users.edit']]);
+    $routes->get('detail/(:num)', 'UsersController::detailUser/$1', ['as' => 'users.detail-user', 'filter' => ['session', 'permission:users.view']]);
+    $routes->post('update-password', 'UsersController::updatePassword', ['as' => 'users.update-password', 'filter' => ['session', 'permission:users.edit']]);
+    $routes->post('update-email', 'UsersController::updateEmail', ['as' => 'users.update-email', 'filter' => ['session', 'permission:users.edit']]);
 });
