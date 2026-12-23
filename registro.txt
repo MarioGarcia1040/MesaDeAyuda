@@ -37,6 +37,15 @@ Seguridad.
 (sin cambios pendientes)
 
 
+[0.13.0] - 2026-12-22
+----------------------------------------------------------------------------
+Agregado
+   - Editar datos, foto, email y contraseña de usuarios en listado 
+
+Corregido
+   - Valiacion de correo de usuario al editar desde listado
+   - Ruta incorrecta en edicion de usuario, no mostraba datos
+
 [0.12.0] - 2026-12-18
 ----------------------------------------------------------------------------
 Agregado

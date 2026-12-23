@@ -436,7 +436,7 @@ class UsersController extends BaseController
             ->with('tab', 'password');
     }
 
-    private function passwordError(string $mensaje, string $campo = 'user_id')
+    private function passwordError(string $mensaje, string $campo = 'general')
     {
         return redirect()->back()
             ->with('errors', [$campo => $mensaje])
@@ -502,5 +502,142 @@ class UsersController extends BaseController
         return redirect()->back()->withInput()
             ->with('errors', [$campo => $mensaje])
             ->with('tab', 'email');
+    }
+
+    public function updateUserProfile()
+    {
+        $admin = auth()->user();
+        $userProfiles = model(UserProfilesModel::class);
+
+        if ($admin === null || ! $admin->can('users.edit')) {
+            return $this->backWithErrors(['general' => 'No tienes permiso para realizar esta acción.'], 'settings');
+        }
+
+        $userId = (int) $this->request->getPost('user_id');
+        $user   = $userId > 0 ? auth()->getProvider()->findById($userId) : null;
+
+        if ($user === null) {
+            return $this->backWithErrors(['general' => 'Usuario no encontrado.'], 'settings');
+        }
+
+        if ($user->inGroup('superadmin') && ! $admin->inGroup('superadmin')) {
+            return $this->backWithErrors(['general' => 'No puedes modificar a un superadministrador.'], 'settings');
+        }
+
+        $data = [
+            'profile-first-name' => $this->normalizeName((string) $this->request->getPost('profile-first-name')),
+            'profile-last-name'  => $this->normalizeName((string) $this->request->getPost('profile-last-name')),
+            'profile-phone'      => preg_replace('/\D/', '', (string) $this->request->getPost('profile-phone')),
+        ];
+
+        if (! $this->validateData($data, 'updateProfile')) {
+            return $this->backWithErrors($this->validator->getErrors());
+        }
+
+        $profileData = [
+            'user_id'  => $user->id,
+            'nombre'   => $data['profile-first-name'],
+            'apellido' => $data['profile-last-name'],
+            'telefono' => $data['profile-phone'] ?: null,
+        ];
+
+        $profile  = $userProfiles->findByUserId($user->id);
+        $oldPhoto = $profile['foto'] ?? null;
+
+        $file     = $this->request->getFile('profile-photo');
+        $hasPhoto = $file && $file->getError() !== UPLOAD_ERR_NO_FILE;
+
+        if ($hasPhoto) {
+            if (! $this->validate('updateProfilePhoto')) {
+                return $this->backWithErrors($this->validator->getErrors());
+            }
+
+            try {
+                $profileData['foto'] = $this->savePhoto($file);
+            } catch (\Throwable $e) {
+                log_message('error', 'Error procesando foto de perfil: ' . $e->getMessage());
+
+                return $this->backWithErrors(['profile-photo' => 'No se pudo procesar la imagen.']);
+            }
+        }
+
+        try {
+            $ok = $profile
+                ? $userProfiles->saveForUser($user->id, $profileData)
+                : $userProfiles->insert($profileData);
+
+            if ($ok === false) {
+                throw new \RuntimeException(implode(' ', $userProfiles->errors()));
+            }
+        } catch (\Throwable $e) {
+            if (isset($profileData['foto'])) {
+                $this->deletePhoto($profileData['foto']);
+            }
+            log_message('error', 'Error guardando perfil: ' . $e->getMessage());
+
+            return $this->backWithErrors(['general' => 'No se pudo guardar el perfil.']);
+        }
+
+        if ($oldPhoto && isset($profileData['foto'])) {
+            $this->deletePhoto($oldPhoto);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Perfil actualizado correctamente')
+            ->with('tab', 'settings');
+    }
+
+    private const PHOTO_BASE_DIR = WRITEPATH . 'uploads/profile_photos';
+
+    private function savePhoto(\CodeIgniter\HTTP\Files\UploadedFile $file): string
+    {
+        if (! $file->isValid() || $file->hasMoved()) {
+            throw new \RuntimeException('Archivo no válido o ya movido.');
+        }
+
+        $realDir  = self::PHOTO_BASE_DIR . '/real';
+        $smallDir = self::PHOTO_BASE_DIR . '/small';
+
+        foreach ([$realDir, $smallDir] as $dir) {
+            if (! is_dir($dir) && ! mkdir($dir, 0755, true) && ! is_dir($dir)) {
+                throw new \RuntimeException("No se pudo crear el directorio {$dir}");
+            }
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($realDir, $newName);
+
+        try {
+            \Config\Services::image()
+                ->withFile($realDir . '/' . $newName)
+                ->fit(200, 200, 'center')
+                ->save($smallDir . '/' . $newName, 85);
+        } catch (\Throwable $e) {
+            $this->deletePhoto($newName);
+            throw $e;
+        }
+
+        return $newName;
+    }
+
+    private function deletePhoto(string $name): void
+    {
+        @unlink(self::PHOTO_BASE_DIR . '/real/' . $name);
+        @unlink(self::PHOTO_BASE_DIR . '/small/' . $name);
+    }
+
+
+    private function backWithErrors(array $errors, string $tab = 'settings')
+    {
+        return redirect()->back()->withInput()
+            ->with('errors', $errors)
+            ->with('tab', $tab);
+    }
+
+    private function normalizeName(string $value): string
+    {
+        $value = trim(preg_replace('/\s+/', ' ', $value));
+
+        return mb_convert_case(mb_strtolower($value, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
     }
 }

@@ -125,8 +125,11 @@ $tz   = 'America/Mexico_City';
 
             <div class="card-body">
 
-                <?php if (isset($errors['user_id'])): ?>
-                    <div class="alert alert-danger"><?= esc($errors['user_id']) ?></div>
+                <?php if (isset($errors['general'])): ?>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <?= esc($errors['general']) ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
                 <?php endif ?>
 
                 <div class="tab-content">
@@ -137,8 +140,9 @@ $tz   = 'America/Mexico_City';
                         id="settings"
                         role="tabpanel"
                         aria-labelledby="settings-tab">
-                        <form class="row g-3" action="<?= base_url('/users/update-profile') ?>" method="POST" enctype="multipart/form-data" novalidate>
+                        <form class="row g-3" action="<?= url_to('users.update-profile') ?>" method="POST" enctype="multipart/form-data" novalidate>
                             <?= csrf_field() ?>
+                            <input type="hidden" name="user_id" value="<?= esc($user->id, 'attr') ?>" />
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-first-name"> Nombre(s) </label>
                                 <input
@@ -146,7 +150,7 @@ $tz   = 'America/Mexico_City';
                                     class="form-control <?= isset($errors['profile-first-name']) ? 'is-invalid' : '' ?>"
                                     id="profile-first-name"
                                     name="profile-first-name"
-                                    value="<?= esc(old('profile-first-name', $profileData['nombre'] ?? '')) ?>"
+                                    value="<?= esc(old('profile-first-name', $profileData['nombre'] ?? '', false), 'attr') ?>"
                                     placeholder="Nombre(s)" />
                                 <?php if (isset($errors['profile-first-name'])): ?>
                                     <div class="invalid-feedback"><?= esc($errors['profile-first-name']) ?></div>
@@ -154,7 +158,7 @@ $tz   = 'America/Mexico_City';
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="profile-last-name"> Apellido(s) </label>
-                                <input type="text" class="form-control <?= isset($errors['profile-last-name']) ? 'is-invalid' : '' ?>" id="profile-last-name" name="profile-last-name" value="<?= esc(old('profile-last-name', $profileData['apellido'] ?? '')) ?>" placeholder="Apellido(s)" />
+                                <input type="text" class="form-control <?= isset($errors['profile-last-name']) ? 'is-invalid' : '' ?>" id="profile-last-name" name="profile-last-name" value="<?= esc(old('profile-last-name', $profileData['apellido'] ?? '', false), 'attr') ?>" placeholder="Apellido(s)" />
                                 <?php if (isset($errors['profile-last-name'])): ?>
                                     <div class="invalid-feedback"><?= esc($errors['profile-last-name']) ?></div>
                                 <?php endif ?>
@@ -174,7 +178,7 @@ $tz   = 'America/Mexico_City';
                                     placeholder="(999) 999-9999"
                                     inputmode="numeric"
                                     name="profile-phone"
-                                    value="<?= esc(old('profile-phone', $telFormateado)) ?>" />
+                                    value="<?= esc(old('profile-phone', $telFormateado) ?? '', 'attr') ?>" />
                                 <?php if (isset($errors['profile-phone'])): ?>
                                     <div class="invalid-feedback"><?= esc($errors['profile-phone']) ?></div>
                                 <?php endif ?>
