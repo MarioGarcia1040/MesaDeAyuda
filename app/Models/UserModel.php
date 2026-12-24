@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Model para consutlar email de la tabla auth_identities de shield.
- * 08-Octubre-2026 | 05-Diciembre-2026
+ * 08-Octubre-2026 | 24-Diciembre-2026
  * 
  */
 
@@ -10,6 +10,7 @@ namespace App\Models;
 
 use CodeIgniter\Shield\Authentication\Authenticators\Session;
 use CodeIgniter\Shield\Models\UserModel as ShieldUserModel;
+use CodeIgniter\Database\BaseBuilder;
 
 class UserModel extends ShieldUserModel
 {
@@ -22,9 +23,9 @@ class UserModel extends ShieldUserModel
             ->countAllResults() > 0;
     }
 
-    public function getUsersWithProfileDetails(): array
+    public function getUsersWithProfileDetails(?string $group = null): array
     {
-        return $this->select("
+        $this->select("
         users.*,
         users.id AS user_id,
         user_profiles.nombre,
@@ -48,8 +49,17 @@ class UserModel extends ShieldUserModel
                 'auth_identities ai',
                 "ai.user_id = users.id AND ai.type = 'email_password'",
                 'left'
-            )
-            ->findAll();
-    }
+            );
 
+        // Solo filtra cuando se indica un grupo
+        if ($group !== null) {
+            $this->whereIn('users.id', static fn(BaseBuilder $builder) => $builder
+                ->select('user_id')
+                ->from('auth_groups_users')
+                ->where('group', $group));
+        }
+
+        return $this->findAll();
+    }
+    
 }

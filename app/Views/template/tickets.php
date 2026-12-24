@@ -34,6 +34,7 @@ $assignees   = $agents ?? $users ?? [];                 // usuarios que pueden r
 
 // Nombre legible de un usuario (objeto Shield/Entity)
 $nombreUsuario = static function ($user): string {
+
     $nombre = trim(($user->nombre ?? '') . ' ' . ($user->apellido ?? ''));
 
     return $nombre !== '' ? $nombre : ($user->email ?? 'Usuario sin nombre');
@@ -349,7 +350,7 @@ $nombreUsuario = static function ($user): string {
                         <div class="mb-3">
                             <label for="assignUser" class="form-label">Asignar a</label>
                             <select id="assignUser" name="assigned_to" class="form-select">
-                                <option value="">Seleccione un usuario</option>
+                                <option value="">Seleccione personal de soporte</option>
                                 <?php foreach ($assignees as $user): ?>
                                     <option value="<?= esc($user->id, 'attr') ?>"><?= esc($nombreUsuario($user)) ?></option>
                                 <?php endforeach; ?>

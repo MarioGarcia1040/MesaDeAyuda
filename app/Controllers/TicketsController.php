@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de tickets.
- * 2-Octubre-2026 | 01-Diciembre-2026
+ * 2-Octubre-2026 | 24-Diciembre-2026
  * 
  */
 
@@ -51,6 +51,7 @@ class TicketsController extends BaseController
             'applicant'             => null,
             'canCreateTicket'       => true,
             'canAssignTicket'       => true,
+            'agents'                => $userModel->getUsersWithProfileDetails('support'),
         ]);
     }
 
