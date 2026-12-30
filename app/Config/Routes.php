@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Rutas de la aplicación.
- * 29-Septiembre-2026 | 2-Noviembre-2026
+ * 29-Septiembre-2026 | 29-Diciembre-2026
  * 
  */
 
@@ -31,6 +31,7 @@ $routes->group('tickets', static function ($routes) {
     $routes->get('all', 'TicketsController::all', ['as' => 'tickets.all', 'filter' => ['session', 'permission:tickets.view-all']]);
     $routes->get('assigned', 'TicketsController::assigned', ['as' => 'tickets.assigned', 'filter' => ['session', 'permission:tickets.assigned']]);
     $routes->post('create', 'TicketsController::create', ['as' => 'tickets.create', 'filter' => ['session', 'permission:tickets.create']]);
+    $routes->post ('assign', 'TicketsController::assign', ['as' => 'tickets.assign', 'filter' => ['session', 'permission:tickets.assign']]);
 });
 
 $routes->group('users', static function ($routes) {

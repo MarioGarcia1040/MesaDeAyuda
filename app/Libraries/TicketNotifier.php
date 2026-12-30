@@ -53,7 +53,7 @@ class TicketNotifier
             $toEmail,
             "Se te asignó el ticket #{$ticket['id']}",
             'template/emails/ticket_assigned',
-            ['ticket' => $ticket, 'link' => site_url('tickets/assigned')]
+            ['ticket' => $ticket, 'link' => site_url('tickets/all')]
         );
     }
 

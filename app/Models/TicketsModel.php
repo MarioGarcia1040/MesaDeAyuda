@@ -167,6 +167,6 @@ class TicketsModel extends Model
     public function assigned(int $userId): self
     {
         return $this->where('tickets.assigned_id', $userId);
-    }
+    }    
     
 }

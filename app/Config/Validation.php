@@ -189,4 +189,23 @@ class Validation extends BaseConfig
             ],
         ]
     ];
+    
+    public array $assignTicket = [
+        'ticket_id' => [
+            'label'  => 'ID del ticket',
+            'rules'  => 'required|is_natural_no_zero',
+            'errors' => [
+                'required' => 'El campo {field} es obligatorio.',
+                'is_natural_no_zero' => 'El campo {field} debe ser un número natural mayor que cero.',
+            ],
+        ],
+        'assigned_to' => [
+            'label'  => 'ID del agente',
+            'rules'  => 'required|is_natural_no_zero',
+            'errors' => [
+                'required' => 'El campo {field} es obligatorio.',
+                'is_natural_no_zero' => 'El campo {field} debe ser un número natural mayor que cero.',
+            ],
+        ],
+    ];
 }

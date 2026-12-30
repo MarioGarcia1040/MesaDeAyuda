@@ -145,4 +145,73 @@ class TicketsController extends BaseController
             'csrf'        => csrf_hash(),
         ]);
     }
+
+    public function assign()
+    {
+        if (! auth()->user()->can('tickets.assign')) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'message' => 'No tiene permiso para asignar tickets',
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        if (! $this->validate('assignTicket')) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors'  => $this->validator->getErrors(),
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        $ticketModel = new TicketsModel();
+
+        $ticketId = $this->request->getPost('ticket_id');
+        $agentId  = $this->request->getPost('assigned_to');
+        $ticket   = $ticketModel->find($ticketId);
+
+        if (! $ticket) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'success' => false,
+                'message' => 'Ticket no encontrado',
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        $agent = auth()->getProvider()->findById($agentId);
+
+        if (! $agent || ! $agent->inGroup('support')) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'errors'  => ['assigned_to' => 'El usuario no es agente de soporte'],
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        $updated = $ticketModel->update($ticketId, [
+            'assigned_id' => $agentId,
+            'status'      => TicketsModel::STATUS_IN_PROGRESS,
+        ]);
+
+        if ($updated) {
+            session()->setFlashdata('success', 'Ticket asignado correctamente');
+            $datos = $ticketModel->withRelations()->find($ticketId);
+            $datos['assigned_name'] = trim((string) ($datos['assigned_name'] ?? '')) ?: $agent->email;
+
+            try {
+                // Se vuelve a consultar para notificar con los datos nuevos
+                (new TicketNotifier())->assigned($datos, $agent->email);
+            } catch (\Throwable $e) {
+                log_message('error', 'Error al notificar asignación: ' . $e->getMessage());
+            }
+        } else {
+            session()->setFlashdata('error', 'Error al asignar el ticket');
+        }
+
+        return $this->response->setJSON([
+            'success'  => (bool) $updated,
+            'redirect' => previous_url(),
+            'csrf'     => csrf_hash(),
+        ]);
+    }
 }
