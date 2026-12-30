@@ -169,6 +169,7 @@ class TicketsController extends BaseController
         $ticketId = $this->request->getPost('ticket_id');
         $agentId  = $this->request->getPost('assigned_to');
         $ticket   = $ticketModel->find($ticketId);
+        
 
         if (! $ticket) {
             return $this->response->setStatusCode(404)->setJSON([
@@ -179,6 +180,7 @@ class TicketsController extends BaseController
         }
 
         $agent = auth()->getProvider()->findById($agentId);
+        $statusOriginal   = $ticket['status'];
 
         if (! $agent || ! $agent->inGroup('support')) {
             return $this->response->setStatusCode(422)->setJSON([
@@ -199,10 +201,19 @@ class TicketsController extends BaseController
             $datos['assigned_name'] = trim((string) ($datos['assigned_name'] ?? '')) ?: $agent->email;
 
             try {
-                // Se vuelve a consultar para notificar con los datos nuevos
                 (new TicketNotifier())->assigned($datos, $agent->email);
             } catch (\Throwable $e) {
                 log_message('error', 'Error al notificar asignación: ' . $e->getMessage());
+            }
+
+            try {
+                $applicant = auth()->getProvider()->findById($ticket['applicant_id']);
+
+                if ($applicant && $applicant->email) {
+                    (new TicketNotifier())->statusChanged($datos, $applicant->email, (string) $statusOriginal);
+                }
+            } catch (\Throwable $e) {
+                log_message('error', 'Error al notificar al solicitante: ' . $e->getMessage());
             }
         } else {
             session()->setFlashdata('error', 'Error al asignar el ticket');
