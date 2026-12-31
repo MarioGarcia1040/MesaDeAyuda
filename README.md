@@ -1,73 +1,42 @@
 # Sistema de Mesa de Ayuda
 
-![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![CodeIgniter](https://img.shields.io/badge/CodeIgniter-4-DD4814?style=for-the-badge&logo=codeigniter&logoColor=white)
 ![Shield](https://img.shields.io/badge/Shield-Authentication-red?style=for-the-badge)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-Sistema de mesa de ayuda (Help Desk) desarrollado con **PHP (CodeIgniter 4)**, **JavaScript**, **CSS** y **MySQL**. Utiliza **CodeIgniter Shield** para autenticación y control de acceso, y **AdminLTE** como plantilla para la interfaz administrativa.
+Sistema de mesa de ayuda (Help Desk) desarrollado con **PHP (CodeIgniter 4)**, **JavaScript**, **CSS** y **MySQL/MariaDB**. Utiliza **CodeIgniter Shield** para autenticación y control de acceso, y **AdminLTE** como plantilla de la interfaz administrativa.
 
 ## Características principales
 
 - Registro y seguimiento de tickets.
+- Estados de ticket: abierto, en proceso, resuelto y cerrado.
+- Clasificación de tickets por categoría y prioridad.
 - Gestión de usuarios.
-- Administración de permisos mediante CodeIgniter Shield.
+- Control de acceso por grupos y permisos con CodeIgniter Shield.
 - Interfaz basada en AdminLTE.
-- Arquitectura MVC con CodeIgniter 4.
-- Base de datos MySQL/MariaDB.
-
----
-
-## Tecnologías utilizadas
-
-- PHP 8.2+
-- CodeIgniter 4
-- CodeIgniter Shield
-- MySQL / MariaDB
-- JavaScript
-- CSS
-- AdminLTE
-- Composer
-
----
+- Arquitectura MVC.
 
 ## Requisitos del servidor
 
-- PHP 8.2 o superior.
-- MySQL 5.7+ o MariaDB 10.4+.
+- PHP 8.3 u 8.4 (recomendado).
+- MySQL 8.4+ o MariaDB 10.11+ (recomendado).
 - Composer 2.x.
+- Extensiones PHP: `intl`, `mbstring`, `json`, `mysqlnd`, `curl`, `openssl`, `fileinfo`.
 
-### Extensiones PHP requeridas
-
-- intl
-- mbstring
-- json
-- mysqlnd
-- curl
-- openssl
-- fileinfo
-
----
-
-## Compatibilidad de versiones PHP
+### Compatibilidad de versiones PHP
 
 | Versión PHP | Estado |
-|------------|---------|
-| 8.4 | ✅ Soportada |
-| 8.3 | ✅ Soportada |
-| 8.2 | ✅ Soportada |
-| 8.1 | ❌ Fin de soporte |
-| 8.0 | ❌ Fin de soporte |
-| 7.4 | ❌ Fin de soporte |
-
-> [!IMPORTANT]
-> Este proyecto requiere PHP 8.2 o superior. Se recomienda utilizar una versión de PHP con soporte activo para recibir actualizaciones de seguridad y compatibilidad.
+|-------------|--------|
+| 8.5 | ⚠️ Sin probar |
+| 8.4 | ✅ Recomendada |
+| 8.3 | ✅ Recomendada |
+| 8.2 | ❌ Fin de soporte (31/12/2026) |
+| 8.1 o anterior | ❌ Fin de soporte |
 
 > [!WARNING]
-> Las versiones de PHP que han alcanzado su fin de soporte ya no reciben correcciones de seguridad y no deben utilizarse en entornos de producción.
-
----
+> Las versiones de PHP sin soporte ya no reciben correcciones de seguridad y no deben usarse en producción.
 
 ## Instalación
 
@@ -84,185 +53,20 @@ cd MesaDeAyuda
 composer install
 ```
 
-### 3. Configurar variables de entorno
+### 3. Configurar el entorno
 
 ```bash
 cp env .env
-```
-
-Edita el archivo `.env` y configura:
-
-- `app.baseURL`
-- Credenciales de la base de datos
-- `CI_ENVIRONMENT`
-- Configuración específica del entorno
-
----
-
-### 4. Crear la base de datos
-
-Ejemplo:
-
-```sql
-CREATE DATABASE mesa_de_ayuda;
-```
-
----
-
-### 5. Configurar la conexión a la base de datos
-
-Edita el archivo `.env`:
-
-```env
-database.default.hostname = localhost
-database.default.database = mesa_de_ayuda
-database.default.username = usuario
-database.default.password = contraseña
-database.default.DBDriver = MySQLi
-```
-
----
-
-### 6. Ejecutar migraciones
-
-```bash
-php spark migrate
-```
-
-Si el proyecto no utiliza migraciones de CodeIgniter, importa el archivo SQL correspondiente incluido en el proyecto.
-
----
-
-### 7. Configuración de CodeIgniter Shield
-
-Ejecuta todas las migraciones disponibles:
-
-```bash
-php spark migrate --all
-```
-
-Verifica que existan las tablas de autenticación:
-
-- users
-- auth_identities
-- auth_logins
-- auth_permissions_users
-- auth_groups_users
-- auth_groups_permissions
-- auth_remember_tokens
-
-#### Crear un usuario administrador
-
-Puedes crear usuarios mediante el formulario de registro de la aplicación o directamente desde la base de datos.
-
-Una vez creado el usuario, asígnalo al grupo correspondiente:
-
-```php
-$user = auth()->user();
-
-$users = auth()->getProvider();
-
-$user = $users->findById(1);
-
-$user->addGroup('admin');
-```
-
-#### Crear grupos y permisos
-
-Ejemplo:
-
-```php
-$user->addGroup('admin');
-
-$user->addPermission(
-    'tickets.crear',
-    'tickets.editar',
-    'tickets.eliminar'
-);
-```
-
-Consulta la documentación oficial de Shield para configuraciones avanzadas de autenticación, autorización, grupos, permisos y protección de rutas.
-
----
-
-### 8. Ajustar permisos
-
-Linux:
-
-```bash
-chmod -R 755 writable
-chmod -R 755 public/uploads
-```
-
----
-
-### 9. Configurar el servidor web
-
-El DocumentRoot debe apuntar a:
-
-```text
-public/
-```
-
-Ejemplo:
-
-```text
-/var/www/MesaDeAyuda/public
-```
-
----
-
-### 10. Iniciar el servidor de desarrollo
-
-```bash
-php spark serve
-```
-
-Accede desde:
-
-```text
-http://localhost:8080
-```
-
----
-
-## Configuración importante
-
-### Directorio público
-
-Por seguridad, el archivo `index.php` debe permanecer dentro de la carpeta:
-
-```text
-public/
-```
-
-Asegúrate de que el servidor web no apunte a la raíz del proyecto.
-
----
-
-### Clave de encriptación
-
-Genera la clave de aplicación:
-
-```bash
 php spark key:generate
 ```
 
----
+### 4. Crear la base de datos
 
-### Entorno de producción
-
-Configura en `.env`:
-
-```env
-CI_ENVIRONMENT = production
+```sql
+CREATE DATABASE mesa_de_ayuda CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Desactiva cualquier opción de depuración antes de publicar en producción.
-
----
-
-## Ejemplo mínimo de archivo `.env`
+### 5. Editar el archivo `.env`
 
 ```env
 CI_ENVIRONMENT = development
@@ -274,75 +78,136 @@ database.default.database = mesa_de_ayuda
 database.default.username = usuario
 database.default.password = contraseña
 database.default.DBDriver = MySQLi
+
+email.protocol   = 'smtp'
+email.fromEmail  = 'soporte@example.com'
+email.fromName   = 'Mesa de Ayuda'
+email.SMTPHost   = 'smtp.example.com'
+email.SMTPUser   = 'soporte@example.com'
+email.SMTPPass   = 'contraseña'
+email.SMTPPort   = 587
+email.SMTPCrypto = 'tls'
 ```
 
----
+### 6. Ejecutar las migraciones
+
+```bash
+php spark migrate --all
+```
+
+Incluye las tablas de la aplicación y las de Shield: `users`, `auth_identities`, `auth_logins`, `auth_token_logins`, `auth_remember_tokens`, `auth_groups_users` y `auth_permissions_users`.
+
+### 7. Crear el usuario administrador
+
+```bash
+php spark shield:user create -n admin -e admin@example.com
+php spark shield:user addgroup -n admin -g admin
+```
+
+### 8. Iniciar el servidor de desarrollo
+
+```bash
+php spark serve
+```
+
+Accede desde `http://localhost:8080`.
+
+## Grupos y permisos
+
+Los grupos y permisos se declaran en `app/Config/AuthGroups.php`. Un permiso debe existir en `$permissions` antes de asignarlo:
+
+```php
+public array $permissions = [
+    // ...
+    'tickets.crear'    => 'Puede crear tickets',
+    'tickets.editar'   => 'Puede editar tickets',
+    'tickets.eliminar' => 'Puede eliminar tickets',
+];
+
+public array $matrix = [
+    // ...
+    'admin' => [
+        'tickets.*',
+    ],
+];
+```
+
+Es preferible asignar permisos a grupos y no a usuarios individuales.
+
+## Despliegue en producción
+
+### Configuración
+
+```env
+CI_ENVIRONMENT = production
+app.baseURL = 'https://tu-dominio.example.com/'
+```
+
+El DocumentRoot del servidor web debe apuntar a la carpeta `public/`, nunca a la raíz del proyecto.
+
+```text
+/var/www/MesaDeAyuda/public
+```
+
+### Dependencias
+
+```bash
+composer install --no-dev -o
+```
+
+### Permisos (Linux)
+
+El usuario del servidor web debe poder escribir en `writable/` y `public/uploads/`. El usuario `www-data` es un ejemplo; puede variar según el servidor.
+
+```bash
+sudo chown -R www-data:www-data writable public/uploads
+sudo chmod -R 755 writable public/uploads
+```
+
+### Hosting solo con FTP (sin SSH)
+
+1. En tu equipo, sobre una copia del proyecto, ejecuta `composer install --no-dev -o`.
+2. Sube el proyecto por FTP, incluida la carpeta `vendor/`.
+3. Crea el archivo `.env` de producción en el servidor, con su propia configuración.
+4. Ejecuta las migraciones en una base de datos local limpia, expórtala a SQL e impórtala con la herramienta del hosting (por ejemplo, phpMyAdmin). No incluyas datos de prueba.
+
+Para cambios posteriores de estructura, aplica solo el SQL de los cambios. No reimportes la base completa, porque podrías perder datos.
 
 ## Seguridad y mantenimiento
 
-### Auditoría de seguridad
-
-Verificar dependencias vulnerables:
+Revisa las dependencias vulnerables:
 
 ```bash
 composer audit
 ```
 
-Actualizar dependencias:
+Actualiza y prueba en desarrollo antes de llevar los cambios a producción:
 
 ```bash
 composer update
 ```
 
-Actualizar CodeIgniter:
-
-```bash
-composer update codeigniter4/framework
-```
-
-Actualizar Shield:
-
-```bash
-composer update codeigniter4/shield
-```
-
----
-
-### Buenas prácticas de seguridad
+Buenas prácticas:
 
 - No subir el archivo `.env` al repositorio.
-- Mantener PHP actualizado.
-- Mantener CodeIgniter actualizado.
-- Mantener Shield actualizado.
-- Utilizar HTTPS en producción.
-- Desactivar el modo debug en producción.
-- Realizar respaldos periódicos de la base de datos.
-- Limitar permisos de escritura únicamente a los directorios necesarios.
-- Utilizar grupos de permisos en Shield en lugar de asignar permisos individuales a los usuarios.
-- Restringir el acceso administrativo mediante roles.
-- Revisar periódicamente los registros de autenticación y acceso.
+- Mantener PHP, CodeIgniter y Shield actualizados.
+- Usar HTTPS en producción.
+- Respaldar periódicamente la base de datos.
+- Limitar la escritura a los directorios necesarios.
+- Restringir el acceso administrativo por roles.
+- Revisar los registros de autenticación y acceso.
 
----
+## Contribuciones
 
-## Desarrollo y contribuciones
+Las contribuciones son bienvenidas. Antes de enviar un Pull Request:
 
-Las contribuciones son bienvenidas.
+1. Sigue los estándares de CodeIgniter 4.
+2. Documenta las funcionalidades nuevas.
+3. Prueba los cambios.
+4. Agrega una migración si modificas la base de datos.
 
-Antes de enviar cambios:
-
-1. Mantén el código alineado con los estándares de CodeIgniter 4.
-2. Documenta nuevas funcionalidades.
-3. Prueba los cambios antes de crear un Pull Request.
-4. Actualiza las migraciones cuando se modifique la estructura de la base de datos.
-
-Consulta el archivo `CONTRIBUTING.md` para más detalles.
-
----
+Consulta `CONTRIBUTING.md` para más detalles.
 
 ## Licencia
 
-Este proyecto está bajo la licencia MIT.
-
-Consulta el archivo [LICENSE](LICENSE) para más informaci🏢 Búho Computación
-
-GitHub: https://github.com/MarioGarcia1040
+Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE`.
