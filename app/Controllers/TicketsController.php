@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de tickets.
- * 2-Octubre-2026 | 24-Diciembre-2026
+ * 2-Octubre-2026 | 31-Diciembre-2026
  * 
  */
 
@@ -10,13 +10,15 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\TicketsModel;
+use App\Models\TicketsHistoryModel;
 use App\Models\CategoriesModel;
 use App\Models\UserModel;
 use App\Libraries\TicketNotifier;
+use PhpParser\Node\Expr\Cast\Bool_;
 
 class TicketsController extends BaseController
 {
-    public function myTickets()
+    public function myTickets(?string $status = null)
     {
         $ticketModel = new TicketsModel();
         $categoriesModel = new CategoriesModel();
@@ -25,7 +27,7 @@ class TicketsController extends BaseController
         return view('template/tickets', [
             'title'                 => 'Mis Tickets',
             'countTicketsByStatus'  => $ticketModel->applicant(auth()->id())->countByStatus(),
-            'tickets'               => $ticketModel->withRelations()->applicant(auth()->id())->findAll(),
+            'tickets'               => $ticketModel->withRelations()->applicant(auth()->id())->byStatus($status)->findAll(),
             'priorityLabel'         => TicketsModel::PRIORITY_LABELS,
             'categories'            => $categoriesModel->findAll(),
             'users'                 => $userModel->getUsersWithProfileDetails(),
@@ -35,7 +37,7 @@ class TicketsController extends BaseController
         ]);
     }
 
-    public function all()
+    public function all(?string $status = null)
     {
         $ticketModel = new TicketsModel();
         $categoriesModel = new CategoriesModel();
@@ -44,7 +46,7 @@ class TicketsController extends BaseController
         return view('template/tickets', [
             'title'                 => 'Todos',
             'countTicketsByStatus'  => $ticketModel->countByStatus(),
-            'tickets'               => $ticketModel->withRelations()->findAll(),
+            'tickets'               => $ticketModel->withRelations()->byStatus($status)->findAll(),
             'priorityLabel'         => TicketsModel::PRIORITY_LABELS,
             'categories'            => $categoriesModel->findAll(),
             'users'                 => $userModel->getUsersWithProfileDetails(),
@@ -55,7 +57,7 @@ class TicketsController extends BaseController
         ]);
     }
 
-    public function assigned()
+    public function assigned(?string $status = null)
     {
         $ticketModel = new TicketsModel();
         $categoriesModel = new CategoriesModel();
@@ -64,7 +66,7 @@ class TicketsController extends BaseController
         return view('template/tickets', [
             'title'                 => 'Asignados',
             'countTicketsByStatus'  => $ticketModel->assigned(auth()->id())->countByStatus(),
-            'tickets'               => $ticketModel->withRelations()->assigned(auth()->id())->findAll(),
+            'tickets'               => $ticketModel->withRelations()->assigned(auth()->id())->byStatus($status)->findAll(),
             'priorityLabel'         => TicketsModel::PRIORITY_LABELS,
             'categories'            => $categoriesModel->findAll(),
             'users'                 => $userModel->getUsersWithProfileDetails(),
@@ -97,8 +99,25 @@ class TicketsController extends BaseController
             'applicant_id' => $this->request->getPost('applicant_id'),
         ];
 
+        $db = db_connect();
+        $db->transStart();
+
         $ticketId = $ticketModel->insert($data);
-        $created  = (bool) $ticketId;
+
+        if ($ticketId) {
+            $this->ticketHistory([
+                'ticket_id'  => $ticketId,
+                'user_id'    => auth()->id(),
+                'field'      => 'status',
+                'old_value'  => null,
+                'new_value'  => $data['status'],
+                'comment_id' => null,
+            ]);
+        }
+
+        $db->transComplete();
+
+        $created = $ticketId && $db->transStatus();
 
         if ($created) {
             $ticket    = $ticketModel->find($ticketId);
@@ -166,10 +185,9 @@ class TicketsController extends BaseController
 
         $ticketModel = new TicketsModel();
 
-        $ticketId = $this->request->getPost('ticket_id');
-        $agentId  = $this->request->getPost('assigned_to');
+        $ticketId = (int) $this->request->getPost('ticket_id');
+        $agentId  = (int) $this->request->getPost('assigned_to');
         $ticket   = $ticketModel->find($ticketId);
-        
 
         if (! $ticket) {
             return $this->response->setStatusCode(404)->setJSON([
@@ -180,7 +198,6 @@ class TicketsController extends BaseController
         }
 
         $agent = auth()->getProvider()->findById($agentId);
-        $statusOriginal   = $ticket['status'];
 
         if (! $agent || ! $agent->inGroup('support')) {
             return $this->response->setStatusCode(422)->setJSON([
@@ -190,22 +207,70 @@ class TicketsController extends BaseController
             ]);
         }
 
-        $updated = $ticketModel->update($ticketId, [
-            'assigned_id' => $agentId,
-            'status'      => TicketsModel::STATUS_IN_PROGRESS,
-        ]);
+        $statusOriginal = $ticket['status'];
+        $cambios        = [];
+
+        if ((int) ($ticket['assigned_id'] ?? 0) !== $agentId) {
+            $cambios['assigned_id'] = $agentId;
+        }
+
+        if ($statusOriginal !== TicketsModel::STATUS_IN_PROGRESS) {
+            $cambios['status'] = TicketsModel::STATUS_IN_PROGRESS;
+        }
+
+        if ($cambios === []) {
+            session()->setFlashdata('warning', 'El ticket ya estaba asignado a ese agente');
+
+            return $this->response->setJSON([
+                'success'  => true,
+                'redirect' => previous_url(),
+                'csrf'     => csrf_hash(),
+            ]);
+        }
+
+        $db = db_connect();
+        $db->transStart();
+
+        $updated = $ticketModel->update($ticketId, $cambios);
 
         if ($updated) {
-            session()->setFlashdata('success', 'Ticket asignado correctamente');
-            $datos = $ticketModel->withRelations()->find($ticketId);
-            $datos['assigned_name'] = trim((string) ($datos['assigned_name'] ?? '')) ?: $agent->email;
+            foreach ($cambios as $campo => $nuevo) {
+                $this->ticketHistory([
+                    'ticket_id'  => $ticketId,
+                    'user_id'    => auth()->id(),
+                    'field'      => $campo,
+                    'old_value'  => $ticket[$campo],
+                    'new_value'  => $nuevo,
+                    'comment_id' => null,
+                ]);
+            }
+        }
 
+        $db->transComplete();
+
+        $assigned = $updated && $db->transStatus();
+
+        if (! $assigned) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'success' => false,
+                'message' => 'Error al asignar el ticket',
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        session()->setFlashdata('success', 'Ticket asignado correctamente');
+
+        $datos = $ticketModel->withRelations()->find($ticketId);
+        $datos['assigned_name'] = trim((string) ($datos['assigned_name'] ?? '')) ?: $agent->email;
+
+        if (isset($cambios['assigned_id'])) {
             try {
                 (new TicketNotifier())->assigned($datos, $agent->email);
             } catch (\Throwable $e) {
                 log_message('error', 'Error al notificar asignación: ' . $e->getMessage());
             }
-
+        }
+        if (isset($cambios['status'])) {
             try {
                 $applicant = auth()->getProvider()->findById($ticket['applicant_id']);
 
@@ -215,14 +280,19 @@ class TicketsController extends BaseController
             } catch (\Throwable $e) {
                 log_message('error', 'Error al notificar al solicitante: ' . $e->getMessage());
             }
-        } else {
-            session()->setFlashdata('error', 'Error al asignar el ticket');
         }
 
         return $this->response->setJSON([
-            'success'  => (bool) $updated,
+            'success'  => true,
             'redirect' => previous_url(),
             'csrf'     => csrf_hash(),
         ]);
+    }
+
+    private function ticketHistory(array $data): bool
+    {
+        $ticketHistoryModel = new TicketsHistoryModel();
+
+        return (bool) $ticketHistoryModel->insert($data);
     }
 }

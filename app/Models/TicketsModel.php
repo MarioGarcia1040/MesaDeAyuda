@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Modelo para consultar los tickets
- * 08-Octubre-2026 | 11-Noviembre-2026
+ * 08-Octubre-2026 | 31-Diciembre-2026
  * 
  */
 
@@ -167,6 +167,14 @@ class TicketsModel extends Model
     public function assigned(int $userId): self
     {
         return $this->where('tickets.assigned_id', $userId);
-    }    
-    
+    }
+
+    public function byStatus(?string $status): static
+    {
+        if ($status !== null && isset(self::STATUS_LABELS[$status])) {
+            $this->where('tickets.status', $status);
+        }
+
+        return $this;
+    }
 }

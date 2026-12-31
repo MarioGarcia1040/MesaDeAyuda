@@ -36,12 +36,19 @@ Seguridad.
 ----------------------------------------------------------------------------
 (sin cambios pendientes)
 
+[0.16.0] - 2026-12-31
+----------------------------------------------------------------------------
+Agregado
+   - Link en tarjetas de estado en tickets
+   - Se agrega registro de ticket_history
+
 
 [0.15.0] - 2026-12-29
 ----------------------------------------------------------------------------
 Agregado
    - Asignacion de agente de soporte en ticket
    - Correo y cambio de estado al asignar
+
 
 [0.14.0] - 2026-12-24
 ----------------------------------------------------------------------------

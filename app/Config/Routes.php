@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Rutas de la aplicación.
- * 29-Septiembre-2026 | 29-Diciembre-2026
+ * 29-Septiembre-2026 | 31-Diciembre-2026
  * 
  */
 
@@ -31,7 +31,10 @@ $routes->group('tickets', static function ($routes) {
     $routes->get('all', 'TicketsController::all', ['as' => 'tickets.all', 'filter' => ['session', 'permission:tickets.view-all']]);
     $routes->get('assigned', 'TicketsController::assigned', ['as' => 'tickets.assigned', 'filter' => ['session', 'permission:tickets.assigned']]);
     $routes->post('create', 'TicketsController::create', ['as' => 'tickets.create', 'filter' => ['session', 'permission:tickets.create']]);
-    $routes->post ('assign', 'TicketsController::assign', ['as' => 'tickets.assign', 'filter' => ['session', 'permission:tickets.assign']]);
+    $routes->post('assign', 'TicketsController::assign', ['as' => 'tickets.assign', 'filter' => ['session', 'permission:tickets.assign']]);
+    $routes->get('all/(:segment)', 'TicketsController::all/$1', ['filter' => ['session', 'permission:tickets.view-all']]);
+    $routes->get('assigned/(:segment)', 'TicketsController::assigned/$1', ['filter' => ['session', 'permission:tickets.assigned']]);
+    $routes->get('my-tickets/(:segment)', 'TicketsController::myTickets/$1', ['filter' => ['session', 'permission:tickets.own']]);
 });
 
 $routes->group('users', static function ($routes) {

@@ -46,17 +46,22 @@ $nombreUsuario = static function ($user): string {
 <div class="row g-3 mb-3">
     <?php
     $resume = [
-        ['Abiertos',   $countTicketsByStatus['abierto']    ?? 0, 'text-primary'],
-        ['En proceso', $countTicketsByStatus['en_proceso'] ?? 0, 'text-warning'],
-        ['Resueltos',  $countTicketsByStatus['resuelto']   ?? 0, 'text-success'],
-        ['Cerrados',   $countTicketsByStatus['cerrado']    ?? 0, 'text-secondary'],
+        ['Abiertos',   $countTicketsByStatus['abierto']    ?? 0, 'text-primary', 'abierto'],
+        ['En proceso', $countTicketsByStatus['en_proceso'] ?? 0, 'text-warning', 'en_proceso'],
+        ['Resueltos',  $countTicketsByStatus['resuelto']   ?? 0, 'text-success', 'resuelto'],
+        ['Cerrados',   $countTicketsByStatus['cerrado']    ?? 0, 'text-secondary', 'cerrado'],
     ];
-    foreach ($resume as [$title, $value, $color]): ?>
+    foreach ($resume as [$title, $value, $color, $status]): ?>
         <div class="col-md-3 col-6">
             <div class="card h-100">
                 <div class="card-body">
                     <p class="text-secondary small mb-1"><?= esc($title) ?></p>
-                    <h3 class="mb-0 fw-bold <?= esc($color, 'attr') ?>"><?= esc($value) ?></h3>
+                    <h3 class="mb-0 fw-bold <?= esc($color, 'attr') ?>">
+                        <a href="<?= base_url('tickets/' . service('uri')->getSegment(2) . '/' . $status) ?>"
+                            class="stretched-link text-reset text-decoration-none">
+                            <?= esc($value) ?>
+                        </a>
+                    </h3>
                 </div>
             </div>
         </div>
@@ -185,9 +190,13 @@ $nombreUsuario = static function ($user): string {
                                         </button>
                                     <?php endif; ?>
 
-                                    <!-- Pendiente: reutilizar el modal de "Nuevo ticket" en modo edición -->
                                     <button class="btn btn-outline-secondary" type="button"
-                                        title="Editar" aria-label="Editar ticket #<?= esc($t['id'], 'attr') ?>" disabled>
+                                        title="Editar" aria-label="Editar ticket #<?= esc($t['id'], 'attr') ?>"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#ticketStatusCommentUpdateModal"
+                                        data-ticket-id="<?= esc($t['id'], 'attr') ?>"
+                                        data-ticket-subject="<?= esc($t['subject'], 'attr') ?>"
+                                        data-assigned-to="<?= esc($t['assigned_to'] ?? '', 'attr') ?>">
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </button>
                                 </div>
@@ -312,6 +321,27 @@ $nombreUsuario = static function ($user): string {
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="ticketDetailModalLabel">Descripción</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="fw-semibold mb-2" id="detailSubject"></p>
+                <div id="detailDescription" class="text-break" style="white-space: pre-wrap"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ticketStatusCommentUpdateModal" tabindex="-1"
+    aria-labelledby="ticketStatusCommentUpdateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="ticketStatusCommentUpdateModalLabel">Descripción</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
