@@ -200,6 +200,7 @@ $nombreUsuario = static function ($user): string {
                                         data-ticket-applicant="<?= esc($t['applicant_name'] ?? '', 'attr') ?>"
                                         data-ticket-assigned="<?= esc($t['assigned_name'] ?? '', 'attr') ?>"
                                         data-ticket-priority="<?= esc($t['priority'], 'attr') ?>"
+                                        data-ticket-category="<?= esc($t['category_id'] ?? '', 'attr') ?>"
                                         data-ticket-status="<?= esc($t['status'], 'attr') ?>">
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </button>
@@ -343,10 +344,10 @@ $nombreUsuario = static function ($user): string {
 
 <div class="modal fade" id="ticketStatusCommentUpdateModal" tabindex="-1"
     aria-labelledby="ticketStatusCommentUpdateModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="ticketStatusCommentUpdateModalLabel">Actualizar ticket #
+                <h1 class="modal-title fs-5" id="ticketStatusCommentUpdateModalLabel">Editar ticket #
                     <span id="ticketId"></span>
                 </h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -392,12 +393,31 @@ $nombreUsuario = static function ($user): string {
                                 <div class="invalid-feedback"></div>
                             </div>
                         </div>
+                        <div class="row mb-3">
+                            <label for="ticketCategory" class="col-sm-3 col-form-label">Categoría</label>
+                            <div class="col-sm-9">
+                                <select id="ticketCategory" name="category_id" class="form-select">
+                                    <option value="">Sin categoría</option>
+                                    <?php foreach ($categories as $category): ?>
+                                        <option value="<?= esc($category['id'], 'attr') ?>"><?= esc($category['name']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
                     <?php endif; ?>
 
                     <div class="mb-3">
                         <label for="ticketComment" class="form-label">Comentario (opcional)</label>
                         <textarea id="ticketComment" name="comment" class="form-control" rows="4" maxlength="1000"></textarea>
                         <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_internal" value="1" id="ticketCommentInternal">
+                            <label class="form-check-label" for="ticketCommentInternal">Interno</label>
+                        </div>
                     </div>
 
                     <div class="modal-footer px-0 pb-0">
@@ -744,7 +764,8 @@ $nombreUsuario = static function ($user): string {
                 ticketApplicant,
                 ticketAssigned,
                 ticketStatus,
-                ticketPriority
+                ticketPriority,
+                ticketCategory
             } = button.dataset;
 
             modal.querySelector('#ticketEditForm').reset();
@@ -758,6 +779,8 @@ $nombreUsuario = static function ($user): string {
             modal.querySelector('#ticketStatus').value = ticketStatus;
             const prioritySelect = modal.querySelector('#ticketPriority');
             if (prioritySelect) prioritySelect.value = ticketPriority;
+            const categorySelect = modal.querySelector('#ticketCategory');
+            if (categorySelect) categorySelect.value = button.dataset.ticketCategory;
         });
     });
 </script>

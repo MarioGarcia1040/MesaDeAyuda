@@ -36,6 +36,16 @@ Seguridad.
 ----------------------------------------------------------------------------
 (sin cambios pendientes)
 
+
+[0.17.0] - 2027-01-02
+----------------------------------------------------------------------------
+Agregado
+   - Captura de historia y comentarios de ticket en procesos
+   - Cambio de status y prioridad
+   - Captura de comentarios
+   - opcion de comentario interno o abierto
+
+
 [0.16.0] - 2026-12-31
 ----------------------------------------------------------------------------
 Agregado
