@@ -2,7 +2,7 @@
 /*
  * Autor: Mario García - mariogarcia1040@gmail.com
  * Descripción: Controlador muestra la lista de tickets.
- * 2-Octubre-2026 | 31-Diciembre-2026
+ * 2-Octubre-2026 | 2-Enero-2027
  * 
  */
 
@@ -11,6 +11,7 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\TicketsModel;
 use App\Models\TicketsHistoryModel;
+use App\Models\TicketsCommentsModel;
 use App\Models\CategoriesModel;
 use App\Models\UserModel;
 use App\Libraries\TicketNotifier;
@@ -100,26 +101,36 @@ class TicketsController extends BaseController
         ];
 
         $db = db_connect();
-        $db->transStart();
+        $db->transBegin();
 
-        $ticketId = $ticketModel->insert($data);
+        $ticketId  = $ticketModel->insert($data);
+        $commentId = null;
+        $historyOk = false;
 
         if ($ticketId) {
-            $this->ticketHistory([
+            $commentId = $this->ticketComment([
+                'ticket_id' => $ticketId,
+                'user_id'   => auth()->id(),
+                'comment'   => 'Ticket creado',
+            ]);
+        }
+
+        if ($commentId) {
+            $historyOk = $this->ticketHistory([
                 'ticket_id'  => $ticketId,
                 'user_id'    => auth()->id(),
                 'field'      => 'status',
                 'old_value'  => null,
                 'new_value'  => $data['status'],
-                'comment_id' => null,
+                'comment_id' => $commentId,
             ]);
         }
 
-        $db->transComplete();
-
-        $created = $ticketId && $db->transStatus();
+        $created = $historyOk && $db->transStatus();
 
         if ($created) {
+            $db->transCommit();
+
             $ticket    = $ticketModel->find($ticketId);
             $applicant = auth()->getProvider()->findById($data['applicant_id']);
 
@@ -133,6 +144,8 @@ class TicketsController extends BaseController
                 session()->setFlashdata('warning', 'Ticket creado, pero no se pudo enviar la notificación por correo.');
             }
         } else {
+            $db->transRollback();
+
             session()->setFlashdata('error', 'Error al crear el ticket');
         }
 
@@ -229,26 +242,48 @@ class TicketsController extends BaseController
         }
 
         $db = db_connect();
-        $db->transStart();
+        $db->transBegin();
 
         $updated = $ticketModel->update($ticketId, $cambios);
+        $ok      = (bool) $updated;
 
-        if ($updated) {
+        // Solo se comenta si cambió el agente
+        $commentId = null;
+
+        if ($ok && isset($cambios['assigned_id'])) {
+            $commentId = $this->ticketComment([
+                'ticket_id' => $ticketId,
+                'user_id'   => auth()->id(),
+                'comment'   => 'Se asignó personal de soporte con ID #' . $agentId,
+            ]);
+
+            $ok = $commentId !== null;
+        }
+
+        if ($ok) {
             foreach ($cambios as $campo => $nuevo) {
-                $this->ticketHistory([
+                $ok = $this->ticketHistory([
                     'ticket_id'  => $ticketId,
                     'user_id'    => auth()->id(),
                     'field'      => $campo,
                     'old_value'  => $ticket[$campo],
                     'new_value'  => $nuevo,
-                    'comment_id' => null,
+                    'comment_id' => $campo === 'assigned_id' ? $commentId : null,
                 ]);
+
+                if (! $ok) {
+                    break;
+                }
             }
         }
 
-        $db->transComplete();
+        $assigned = $ok && $db->transStatus();
 
-        $assigned = $updated && $db->transStatus();
+        if ($assigned) {
+            $db->transCommit();
+        } else {
+            $db->transRollback();
+        }
 
         if (! $assigned) {
             return $this->response->setStatusCode(500)->setJSON([
@@ -294,5 +329,13 @@ class TicketsController extends BaseController
         $ticketHistoryModel = new TicketsHistoryModel();
 
         return (bool) $ticketHistoryModel->insert($data);
+    }
+
+    private function ticketComment(array $data): ?int
+    {
+        $ticketCommentModel = new TicketsCommentsModel();
+        $commentId = $ticketCommentModel->insert($data);
+
+        return $commentId ? (int) $commentId : null;
     }
 }

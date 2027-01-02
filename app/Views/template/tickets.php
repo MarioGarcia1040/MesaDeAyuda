@@ -196,9 +196,14 @@ $nombreUsuario = static function ($user): string {
                                         data-bs-target="#ticketStatusCommentUpdateModal"
                                         data-ticket-id="<?= esc($t['id'], 'attr') ?>"
                                         data-ticket-subject="<?= esc($t['subject'], 'attr') ?>"
-                                        data-assigned-to="<?= esc($t['assigned_to'] ?? '', 'attr') ?>">
+                                        data-ticket-description="<?= esc($t['description'] ?? '', 'attr') ?>"
+                                        data-ticket-applicant="<?= esc($t['applicant_name'] ?? '', 'attr') ?>"
+                                        data-ticket-assigned="<?= esc($t['assigned_name'] ?? '', 'attr') ?>"
+                                        data-ticket-priority="<?= esc($t['priority'], 'attr') ?>"
+                                        data-ticket-status="<?= esc($t['status'], 'attr') ?>">
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </button>
+
                                 </div>
                             </td>
                         </tr>
@@ -338,20 +343,68 @@ $nombreUsuario = static function ($user): string {
 
 <div class="modal fade" id="ticketStatusCommentUpdateModal" tabindex="-1"
     aria-labelledby="ticketStatusCommentUpdateModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="ticketStatusCommentUpdateModalLabel">Descripción</h1>
+                <h1 class="modal-title fs-5" id="ticketStatusCommentUpdateModalLabel">Actualizar ticket #
+                    <span id="ticketId"></span>
+                </h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <div class="modal-body">
-                <p class="fw-semibold mb-2" id="detailSubject"></p>
-                <div id="detailDescription" class="text-break" style="white-space: pre-wrap"></div>
-            </div>
+                <form id="ticketEditForm" class="js-ajax-form" data-loader-text="Actualizando ticket..."
+                    action="<?= base_url('tickets/update-status') ?>" method="post" novalidate>
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="ticket_id" id="ticketIdHidde">
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <div class="alert alert-danger d-none js-form-alert" role="alert"></div>
+
+                    <p class="mb-3">Asunto <strong id="ticketSubject"></strong></p>
+                    <p class="mb-3">Detalle <strong id="ticketDescription"></strong></p>
+                    <p class="mb-3">Solicitante <strong id="ticketApplicant"></strong></p>
+                    <p class="mb-3">Asignado a <strong id="ticketAssigned"></strong></p>
+
+                    <div class="row mb-3">
+                        <label for="ticketStatus" class="col-sm-3 col-form-label">Estado</label>
+                        <div class="col-sm-9">
+                            <select id="ticketStatus" name="status" class="form-select" required>
+                                <option value="abierto">Abierto</option>
+                                <option value="en_proceso">En proceso</option>
+                                <option value="resuelto">Resuelto</option>
+                                <option value="cerrado">Cerrado</option>
+                            </select>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    <?php if (! $applicant): ?>
+                        <div class="row mb-3">
+                            <label for="ticketPriority" class="col-sm-3 col-form-label">Prioridad</label>
+                            <div class="col-sm-9">
+                                <select id="ticketPriority" name="priority" class="form-select">
+                                    <?php foreach ($priorityLabel as $valor => $texto): ?>
+                                        <option value="<?= esc($valor, 'attr') ?>"
+                                            <?= \App\Models\TicketsModel::PRIORITY_MEDIUM === $valor ? 'selected' : '' ?>>
+                                            <?= esc($texto) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="mb-3">
+                        <label for="ticketComment" class="form-label">Comentario (opcional)</label>
+                        <textarea id="ticketComment" name="comment" class="form-control" rows="4" maxlength="1000"></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -671,6 +724,40 @@ $nombreUsuario = static function ($user): string {
             assignModal.querySelector('#assignTicketId').value = ticketId;
             assignModal.querySelector('#assignTicketLabel').textContent = `#${ticketId} · ${ticketSubject}`;
             assignModal.querySelector('#assignUser').value = assignedTo ?? '';
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('ticketStatusCommentUpdateModal');
+        if (!modal) return;
+
+        modal.addEventListener('show.bs.modal', (event) => {
+            const button = event.relatedTarget;
+            if (!button) return;
+
+            const {
+                ticketId,
+                ticketSubject,
+                ticketDescription,
+                ticketApplicant,
+                ticketAssigned,
+                ticketStatus,
+                ticketPriority
+            } = button.dataset;
+
+            modal.querySelector('#ticketEditForm').reset();
+            modal.querySelector('#ticketId').textContent = ticketId;
+            modal.querySelector('#ticketIdHidde').value = ticketId;
+            modal.querySelector('#ticketSubject').textContent = ticketSubject || '—';
+            modal.querySelector('#ticketDescription').textContent =
+                ticketDescription?.trim() || 'Sin descripción.';
+            modal.querySelector('#ticketApplicant').textContent = ticketApplicant || '—';
+            modal.querySelector('#ticketAssigned').textContent = ticketAssigned || 'Sin asignar';
+            modal.querySelector('#ticketStatus').value = ticketStatus;
+            const prioritySelect = modal.querySelector('#ticketPriority');
+            if (prioritySelect) prioritySelect.value = ticketPriority;
         });
     });
 </script>
